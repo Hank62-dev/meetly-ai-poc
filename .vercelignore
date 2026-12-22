@@ -1,0 +1,7 @@
+.env
+.env.*
+out
+recordings
+agent
+api
+bench

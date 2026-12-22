@@ -1,0 +1,24 @@
+# Render Blueprint. Giá trị "sync: false" phải nhập tay trên dashboard.
+# Chỉ có API: agent không chạy nổi trên gói free (0,1 CPU), xem README.
+services:
+  - type: web
+    name: meetly-ai-poc-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: WEB_ORIGIN
+        value: https://meetly-ai-poc.vercel.app
+      - key: ACCESS_CODE
+        sync: false
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false

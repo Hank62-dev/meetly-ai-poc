@@ -23,6 +23,12 @@ Test: `dotnet test api`, `pnpm --filter agent test`, `pnpm --filter @poc/protoco
 
 Thiết bị khác (điện thoại) cần HTTPS mới dùng được mic. Token API chưa có mã phòng, đừng mở ra internet lâu.
 
+## Deploy
+
+- **Web:** Vercel, cấu hình ở `vercel.json`. Biến build `VITE_API_URL` trỏ tới API.
+- **API:** Render (Blueprint `render.yaml`, gói free). Nhập `ACCESS_CODE` và ba biến `LIVEKIT_*` trên dashboard. Máy free ngủ sau 15 phút, lần gọi đầu chờ khoảng một phút.
+- **Agent:** chưa deploy. Ở 512 MB và 0,1 CPU (mức của Render free) nó gần như không ra phụ đề; 0,5 CPU thì chạy đúng (thử bằng `agent/Dockerfile`, 2 người). Tạm chạy trên máy: `pnpm --filter agent dev` phục vụ cả bản deploy.
+
 ## Đo đạc
 
 Xem `bench/` (`pnpm record`, `pnpm stt`, `pnpm translate`, `pnpm live`).
