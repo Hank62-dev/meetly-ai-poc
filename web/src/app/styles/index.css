@@ -1,0 +1,83 @@
+:root {
+  --paper: #f6faf8;
+  --ink: #10231f;
+  --muted: #4c635d;
+  --line: #cfe0da;
+  --accent: #047857;
+  --accent-strong: #065f46;
+  --stage: #0d211d;
+  --danger: #b3261e;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.join-page { max-width: 26rem; margin: 0 auto; padding: 12vh 1.25rem 2rem; }
+.join-page h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.5rem; }
+.join-page > p { color: var(--muted); margin: 0 0 1.5rem; }
+.join-page .notice { font-size: 0.875rem; margin-top: 2rem; }
+.join-form { display: grid; gap: 1rem; }
+.join-form label { display: grid; gap: 0.35rem; font-weight: 500; }
+.join-form input {
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+}
+.join-form button {
+  font: inherit;
+  font-weight: 700;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+.join-form button:hover { background: var(--accent-strong); }
+.join-form button:disabled { opacity: 0.65; cursor: progress; }
+.error { color: var(--danger); margin: 0; }
+
+.room[data-lk-theme='default'] {
+  --lk-bg: var(--stage);
+  --lk-accent-bg: var(--accent);
+  --lk-font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+}
+.room-header h1 { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+.room-header button {
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #3b5a53;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.room-error { margin: 0; padding: 0.5rem 1rem; background: var(--danger); color: #fff; }
+.room-error a { color: inherit; }
+.stage { flex: 1; min-height: 0; overflow: hidden; }
+.stage .lk-grid-layout { height: 100%; }
+.controls { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem; }
+.controls .lk-button-group { height: 2.75rem; }
+.controls .lk-disconnect-button { height: 2.75rem; }
+@media (max-width: 480px) {
+  .controls .lk-button-group-menu { display: none; }
+}
