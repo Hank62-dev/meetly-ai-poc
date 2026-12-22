@@ -6,14 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Phòng họp Meetly có phụ đề trực tiếp và dịch Việt - Anh." />
     <title>Meetly — Phòng họp</title>
-    <script>
-      // Đặt theme trước khi vẽ trang để không nháy trắng (cùng khoá với app Meetly).
-      try {
-        var stored = localStorage.getItem('meetly-theme')
-        var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-        document.documentElement.classList.toggle('dark', dark)
-      } catch (e) {}
-    </script>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>
