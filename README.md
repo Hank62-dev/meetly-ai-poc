@@ -16,7 +16,7 @@ Ba terminal:
 ```
 dotnet run --project api/src/Poc.Api   # http://localhost:5080
 pnpm --filter web dev                  # http://localhost:5173
-pnpm --filter agent dev                # agent phụ đề (Deepgram nova-3 multi)
+pnpm --filter agent dev                # agent phụ đề; đổi STT bằng STT_PROVIDER trong .env
 ```
 
 Test: `dotnet test api`, `pnpm --filter agent test`, `pnpm --filter @poc/protocol test`. API đọc `.env` ở gốc repo khi chạy Development.

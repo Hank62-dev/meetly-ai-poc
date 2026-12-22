@@ -11,17 +11,19 @@ import {
 } from '@livekit/rtc-node';
 import { AGENT_NAME, STT_STATUS_ATTRIBUTE, TRANSCRIPT_TOPIC } from '@poc/protocol';
 import { Captioner } from './application/captioner.ts';
-import { openDeepgramStream } from './infrastructure/deepgramStt.ts';
+import { openSttStream, sttProvider } from './infrastructure/sttStream.ts';
 import { openTrackAudio } from './infrastructure/roomAudio.ts';
 
 export default defineAgent({
   entry: async (ctx: JobContext) => {
     const logger = log();
     const report = (message: string, error?: unknown) => logger.warn({ err: error }, message);
+    const provider = sttProvider(process.env.STT_PROVIDER);
+    logger.info(`STT: ${provider}`);
     let open = 0;
     const captioner = new Captioner({
       openStt: () => {
-        const stream = openDeepgramStream(report);
+        const stream = openSttStream(provider, report);
         logger.info(`Mở luồng STT (${++open} đang mở)`);
         let closed = false;
         return {

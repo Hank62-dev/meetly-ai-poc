@@ -1,20 +1,42 @@
-import { stt } from '@livekit/agents';
+import { inference, stt } from '@livekit/agents';
 import * as deepgram from '@livekit/agents-plugin-deepgram';
 import type { AudioFrame } from '@livekit/rtc-node';
 import type { SttEvent, SttStream } from '../application/ports.ts';
 
-export function openDeepgramStream(log: (message: string, error?: unknown) => void): SttStream<AudioFrame> {
-  // Mỗi phiên một instance để sự kiện lỗi trỏ đúng luồng.
-  const engine = new deepgram.STT({
+export type SttProvider = 'deepgram' | 'soniox';
+
+export function sttProvider(value = 'deepgram'): SttProvider {
+  if (value === 'deepgram' || value === 'soniox') return value;
+  throw new Error(`STT_PROVIDER phải là deepgram hoặc soniox, đang là "${value}"`);
+}
+
+function createEngine(provider: SttProvider): stt.STT {
+  // Soniox đi qua LiveKit Inference: dùng key LiveKit, tính vào credit của project.
+  if (provider === 'soniox') {
+    return new inference.STT({
+      model: 'soniox/stt-rt-v6',
+      language: 'multi',
+      modelOptions: { language_hints: ['vi', 'en'] },
+    });
+  }
+  return new deepgram.STT({
     model: 'nova-3',
     language: 'multi',
     languageHint: ['vi', 'en'],
     endpointing: 100, // Deepgram khuyên dùng 100 ms cho chế độ multi
     utteranceEndMs: 1000, // vẫn chốt câu khi tiếng ồn làm endpointing không kích hoạt
   });
+}
+
+export function openSttStream(
+  provider: SttProvider,
+  log: (message: string, error?: unknown) => void,
+): SttStream<AudioFrame> {
+  // Mỗi phiên một instance để sự kiện lỗi trỏ đúng luồng.
+  const engine = createEngine(provider);
   const stream = engine.stream();
   engine.on('error', (e) => {
-    log('Deepgram báo lỗi', e.error);
+    log(`STT ${provider} báo lỗi`, e.error);
     if (!e.recoverable) stream.close();
   });
 
