@@ -339,6 +339,21 @@ input:not([type='radio']) {
 .line-continued .line-meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .jump { position: absolute; bottom: 0.75rem; left: 50%; translate: -50% 0; height: 2rem; }
 
+.loading { display: grid; place-items: center; min-height: 100dvh; margin: 0; color: var(--muted-foreground); }
+.mic-level { height: 0.3rem; margin: 0.9rem auto 0; max-width: 16rem; overflow: hidden; border-radius: 999px; background: var(--border); }
+.mic-level i { display: block; height: 100%; background: var(--primary); transition: width 0.1s linear; }
+.device-pickers { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
+.device-pickers select { flex: 1; min-width: 10rem; max-width: 100%; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); font: inherit; font-size: 0.8125rem; }
+.invite-wrap { position: relative; }
+.invite-fallback { position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 20; display: grid; gap: 0.5rem; width: min(20rem, 80vw); padding: 0.75rem; font-size: 0.8125rem; }
+.invite-fallback p { margin: 0; }
+.leave-dialog { width: min(22rem, 90vw); margin: auto; padding: 1.25rem; color: var(--foreground); }
+.leave-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.leave-dialog h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+.leave-dialog p { margin: 0 0 1rem; font-size: 0.875rem; color: var(--muted-foreground); }
+.leave-dialog div { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.btn-leave { background: #b91c1c; color: #fff; }
+
 @media (max-width: 860px) {
   .lobby { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1.25rem; }
   .room-body { flex-direction: column; padding: 0.5rem; gap: 0.5rem; }

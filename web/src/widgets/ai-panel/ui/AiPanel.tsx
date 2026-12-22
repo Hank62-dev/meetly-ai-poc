@@ -12,18 +12,28 @@ import { DownloadTranscript } from '@/features/export-transcript'
 import { SummarizeButton } from '@/features/request-summary'
 import { useShortcut } from '@/shared/lib/useShortcut'
 import { recall, remember } from '@/shared/lib/storage'
+import { LiveAnnouncer } from './LiveAnnouncer'
 
 const TABS = [{ id: 'captions', label: 'Phụ đề' }, { id: 'summary', label: 'Tóm tắt' }, { id: 'chat', label: 'Chat' }] as const
 
 /** Luôn được gắn kể cả khi ẩn, để không mất phụ đề trong lúc đóng khung. */
-type Props = { open: boolean; onClose: () => void; onUnread: (unread: boolean) => void; access: AssistantAccess }
+type Props = {
+  open: boolean
+  onClose: () => void
+  onUnread: (unread: boolean) => void
+  /** Báo khi có phụ đề, tóm tắt hoặc chat sẽ mất nếu rời trang. */
+  onContent: (hasContent: boolean) => void
+  access: AssistantAccess
+}
 
-export function AiPanel({ open, onClose, onUnread, access }: Props) {
+export function AiPanel({ open, onClose, onUnread, onContent, access }: Props) {
   const room = useRoomContext()
   const log = useTranscriptLog()
   const summary = useSummary()
   const { chatMessages, send } = useChat()
   const [readCount, setReadCount] = useState(0)
+  // Giữ ở đây để đổi tab không mất chữ đang gõ.
+  const [draft, setDraft] = useState('')
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('captions')
   const translations = useTranslations()
   const [language, setLanguage] = useState<LanguageChoice>(() => (recall('language') || 'off') as LanguageChoice)
@@ -47,10 +57,21 @@ export function AiPanel({ open, onClose, onUnread, access }: Props) {
   const unread = !reading && chatMessages.slice(readCount).some((m) => !m.from?.isLocal)
   useEffect(() => onUnread(unread), [unread, onUnread])
 
+  const hasContent = Boolean(summary) || chatMessages.length > 0 || log.some((line) => line.isFinal)
+  useEffect(() => {
+    onContent(hasContent)
+    if (!hasContent) return
+    // Tải lại hoặc đóng tab thì trình duyệt hỏi lại.
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [hasContent, onContent])
+
   const translationOf = (line: Transcript) => translations.get(translationKey(line.segmentId, language))
 
   return (
     <aside className="ai-panel card" aria-label="Phụ đề, tóm tắt và chat" hidden={!open}>
+      <LiveAnnouncer lines={log} localIdentity={room.localParticipant.identity} />
       <header className="panel-header">
         <div className="panel-title">
           <div className="tabs" role="tablist">
@@ -79,7 +100,7 @@ export function AiPanel({ open, onClose, onUnread, access }: Props) {
         />
       </div>
       {tab === 'chat' ? (
-        <ChatView messages={chatMessages} send={send} />
+        <ChatView messages={chatMessages} send={send} draft={draft} onDraft={setDraft} />
       ) : tab === 'summary' ? (
         <>
           {summary ? <SummaryView summary={summary} /> : (

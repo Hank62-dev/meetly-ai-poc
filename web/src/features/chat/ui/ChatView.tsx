@@ -4,10 +4,14 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 const time = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' })
 
-type Props = { messages: ReceivedChatMessage[]; send: (text: string) => Promise<unknown> }
+type Props = {
+  messages: ReceivedChatMessage[]
+  send: (text: string) => Promise<unknown>
+  draft: string
+  onDraft: (draft: string) => void
+}
 
-export function ChatView({ messages, send }: Props) {
-  const [text, setText] = useState('')
+export function ChatView({ messages, send, draft: text, onDraft: setText }: Props) {
   const [failed, setFailed] = useState(false)
   const list = useRef<HTMLOListElement>(null)
 
