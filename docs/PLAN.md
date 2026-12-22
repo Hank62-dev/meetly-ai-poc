@@ -152,15 +152,18 @@ Spike:
 
 ### Giai đoạn 1: Phòng họp chạy được
 
-- [ ] Khởi tạo pnpm workspace, web (Vite), api (.NET 8), lint, type check.
-- [ ] `POST /api/token {room, displayName}`: validate, sinh identity, token hết hạn sau 1 giờ, giới hạn tần suất, CORS chỉ cho web.
-- [ ] Trang vào phòng và trang họp bằng `@livekit/components-react`.
-- [ ] Test API token.
+- [x] Khởi tạo pnpm workspace, web (Vite), api (.NET 8), lint, type check.
+- [x] `POST /api/token {room, displayName}`: validate, sinh identity, token hết hạn sau 1 giờ, giới hạn tần suất, CORS chỉ cho web.
+- [x] Trang vào phòng và trang họp bằng `@livekit/components-react`.
+- [x] Test API token.
+
+Đã kiểm tra bằng 2 trình duyệt với mic, camera giả. Còn thiếu: thử trên 2 thiết bị thật.
 
 **Xong khi:** 2 thiết bị nghe và thấy nhau. Điện thoại cần HTTPS (tunnel) mới dùng được mic.
 
 ### Giai đoạn 2: Phụ đề trực tiếp
 
+- [ ] Đặt `agentName` và gọi agent đích danh (explicit dispatch): project LiveKit đang dùng chung với app khác.
 - [ ] Agent vào phòng, mở và đóng luồng STT khi người tham gia vào, rời, tắt mic.
 - [ ] Gửi `ai.transcript` (bản tạm và bản cuối).
 - [ ] `ai-panel` hiển thị, tự cuộn, có trạng thái "agent chưa vào phòng".

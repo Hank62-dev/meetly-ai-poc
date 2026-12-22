@@ -2,13 +2,29 @@
 
 PoC độc lập: phòng họp trực tuyến có AI agent tạo phụ đề trực tiếp, dịch Việt ↔ Anh theo lựa chọn của từng người và tóm tắt cuộc họp. Mục đích là kiểm tra tính khả thi trước khi tích hợp vào Meetly.
 
-**Trạng thái:** đang làm Giai đoạn 0. Xem [kế hoạch](docs/PLAN.md) và [kết quả đo](docs/spikes.md).
+**Trạng thái:** có phòng họp audio/video (Giai đoạn 1); Giai đoạn 0 còn thiếu số đo STT. Xem [kế hoạch](docs/PLAN.md) và [kết quả đo](docs/spikes.md).
 
 ```
 pnpm install
 cp .env.example .env   # điền key
-cd bench && pnpm translate
 ```
+
+## Chạy phòng họp
+
+Hai terminal:
+
+```
+dotnet run --project api/src/Poc.Api   # http://localhost:5080
+pnpm --filter web dev                  # http://localhost:5173
+```
+
+Test API: `dotnet test api`. API đọc `.env` ở gốc repo khi chạy Development.
+
+Thiết bị khác (điện thoại) cần HTTPS mới dùng được mic. Token API chưa có mã phòng, đừng mở ra internet lâu.
+
+## Đo đạc
+
+Xem `bench/` (`pnpm record`, `pnpm stt`, `pnpm translate`, `pnpm live`).
 
 | Phần | Công nghệ |
 |---|---|
