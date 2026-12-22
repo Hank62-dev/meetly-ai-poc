@@ -293,7 +293,19 @@ input:not([type='radio']) {
 .ai-panel { position: relative; display: flex; flex-direction: column; width: 23rem; flex-shrink: 0; min-height: 0; overflow: hidden; }
 .panel-header { display: flex; align-items: center; gap: 0.25rem; padding: 0.75rem 0.6rem 0.5rem 1rem; }
 .panel-title { flex: 1; min-width: 0; }
-.panel-title h2 { font-size: 1rem; font-weight: 600; }
+.tabs { display: flex; gap: 1rem; }
+.tabs button { padding: 0 0 0.15rem; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 600; color: var(--muted-foreground); cursor: pointer; }
+.tabs button[aria-selected='true'] { color: var(--foreground); border-bottom-color: var(--brand); }
+.summary { flex: 1; min-height: 0; overflow-y: auto; padding: 0.5rem 1rem 1rem; font-size: 0.9375rem; scrollbar-width: thin; }
+.summary h3 { margin: 1rem 0 0.4rem; font-size: 0.875rem; }
+.summary-time { font-size: 0.75rem; }
+.summary-points { display: grid; gap: 0.4rem; padding-left: 1.1rem; list-style: disc; }
+.summary-points li::marker { color: var(--brand); }
+.summary-actions { display: grid; gap: 0.5rem; }
+.summary-actions li { display: grid; gap: 0.25rem; justify-items: start; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); }
+.assignee { padding: 0.05rem 0.55rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: 0.75rem; font-weight: 500; }
+.summarize { display: grid; gap: 0.4rem; padding: 0.75rem; border-top: 1px solid var(--border); text-align: center; font-size: 0.8125rem; }
+.summarize p:empty { display: none; }
 .segmented {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
