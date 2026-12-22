@@ -7,7 +7,7 @@ const DRAIN_TIMEOUT_MS = 5000;
 
 export type CaptionerDeps<Frame> = {
   openStt(): SttStream<Frame>;
-  publish(transcript: Transcript): Promise<void>;
+  publish(transcript: Transcript, spokeUntil?: number): Promise<void>;
   reportHealth(ok: boolean): void;
   newId(): string;
   log?(message: string, error?: unknown): void;
@@ -93,7 +93,7 @@ export class Captioner<Frame> {
       for await (const event of stream.events) {
         onResult();
         if (event.type === 'interim') await this.send(speaker, assembler.interim(event.text, event.lang));
-        else if (event.type === 'final') await this.send(speaker, assembler.final(event.text, event.lang));
+        else if (event.type === 'final') await this.send(speaker, assembler.final(event.text, event.lang, event.endedAt));
         else await this.send(speaker, assembler.end());
       }
     } finally {
@@ -108,8 +108,9 @@ export class Captioner<Frame> {
 
   private async send(speaker: Speaker, segment: Segment | null): Promise<void> {
     if (!segment) return;
+    const { spokeUntil, ...rest } = segment;
     try {
-      await this.deps.publish({ v: 1, speakerIdentity: speaker.identity, speakerName: speaker.name, ...segment });
+      await this.deps.publish({ v: 1, speakerIdentity: speaker.identity, speakerName: speaker.name, ...rest }, spokeUntil);
     } catch (error) {
       // Mất một dòng phụ đề không đáng để dựng lại phiên STT.
       this.deps.log?.('Không gửi được phụ đề', error);

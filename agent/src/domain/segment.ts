@@ -1,4 +1,4 @@
-export type Segment = { segmentId: string; text: string; lang: string; isFinal: boolean; spokenAt: number };
+export type Segment = { segmentId: string; text: string; lang: string; isFinal: boolean; spokenAt: number; spokeUntil?: number };
 
 /** Ghép các mảnh STT của một người nói thành từng câu. */
 export class SegmentAssembler {
@@ -6,6 +6,7 @@ export class SegmentAssembler {
   private readonly now: () => number;
   private id = '';
   private spokenAt = 0;
+  private spokeUntil: number | undefined;
   private finals: { text: string; lang: string }[] = [];
   private draft: { text: string; lang: string } | null = null;
 
@@ -20,8 +21,9 @@ export class SegmentAssembler {
     return this.snapshot(false);
   }
 
-  final(text: string, lang: string): Segment {
+  final(text: string, lang: string, endedAt?: number): Segment {
     this.begin();
+    this.spokeUntil = endedAt ?? this.spokeUntil;
     this.finals.push({ text, lang });
     this.draft = null;
     return this.snapshot(false);
@@ -34,6 +36,7 @@ export class SegmentAssembler {
     this.id = '';
     this.finals = [];
     this.draft = null;
+    this.spokeUntil = undefined;
     return segment;
   }
 
@@ -48,6 +51,6 @@ export class SegmentAssembler {
     const weight = new Map<string, number>();
     for (const p of parts) weight.set(p.lang, (weight.get(p.lang) ?? 0) + p.text.length);
     const lang = [...weight].sort((a, b) => b[1] - a[1])[0]![0];
-    return { segmentId: this.id, text: parts.map((p) => p.text).join(' '), lang, isFinal, spokenAt: this.spokenAt };
+    return { segmentId: this.id, text: parts.map((p) => p.text).join(' '), lang, isFinal, spokenAt: this.spokenAt, ...(isFinal && this.spokeUntil ? { spokeUntil: this.spokeUntil } : {}) };
   }
 }

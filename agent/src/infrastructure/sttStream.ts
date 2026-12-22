@@ -40,18 +40,24 @@ export function openSttStream(
     if (!e.recoverable) stream.close();
   });
 
+  // Mốc thời gian của STT tính từ frame đầu tiên; âm thanh đến liên tục nên đổi ra giờ thật được.
+  let startedAt: number | undefined;
+
   return {
-    push: (frame) => stream.pushFrame(frame),
+    push: (frame) => {
+      startedAt ??= Date.now();
+      stream.pushFrame(frame);
+    },
     end: () => stream.endInput(),
     close: () => {
       stream.close();
       void engine.close();
     },
-    events: toEvents(stream),
+    events: toEvents(stream, () => startedAt),
   };
 }
 
-async function* toEvents(stream: stt.SpeechStream): AsyncIterable<SttEvent> {
+async function* toEvents(stream: stt.SpeechStream, startedAt: () => number | undefined): AsyncIterable<SttEvent> {
   for await (const event of stream) {
     if (event.type === stt.SpeechEventType.END_OF_SPEECH) {
       yield { type: 'end' };
@@ -63,6 +69,9 @@ async function* toEvents(stream: stt.SpeechStream): AsyncIterable<SttEvent> {
       : null;
     const data = event.alternatives?.[0];
     const text = data?.text.trim();
-    if (type && data && text) yield { type, text, lang: data.language };
+    if (!type || !data || !text) continue;
+    const start = startedAt();
+    const endedAt = start !== undefined && data.endTime > 0 ? start + data.endTime * 1000 : undefined;
+    yield { type, text, lang: data.language, endedAt };
   }
 }

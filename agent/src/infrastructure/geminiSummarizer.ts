@@ -1,6 +1,8 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { summarySchema } from '@poc/protocol';
+import type { ModelCall } from '../application/meetingMetrics.ts';
 import type { Summarizer } from '../application/summaryKeeper.ts';
+import { counted } from './geminiUsage.ts';
 
 const draftSchema = summarySchema.pick({ keyPoints: true, actionItems: true });
 
@@ -29,12 +31,17 @@ const RESPONSE = {
 };
 
 /** Thử lần lượt từng model. */
-export function createGeminiSummarizer(ai: GoogleGenAI, models: string[], timeoutMs: number): Summarizer {
+export function createGeminiSummarizer(
+  ai: GoogleGenAI,
+  models: string[],
+  timeoutMs: number,
+  onCall: (call: ModelCall) => void,
+): Summarizer {
   return async ({ previous, lines }) => {
     let failure: unknown;
     for (const model of models) {
       try {
-        const response = await ai.models.generateContent({
+        const response = await counted('summary', model, onCall, () => ai.models.generateContent({
           model,
           contents: JSON.stringify({
             previous,
@@ -47,7 +54,7 @@ export function createGeminiSummarizer(ai: GoogleGenAI, models: string[], timeou
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
             abortSignal: AbortSignal.timeout(timeoutMs),
           },
-        });
+        }));
         return draftSchema.parse(JSON.parse(response.text ?? 'null'));
       } catch (error) {
         failure = error;

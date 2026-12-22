@@ -1,4 +1,6 @@
-export type SttEvent = { type: 'interim' | 'final'; text: string; lang: string } | { type: 'end' };
+export type SttEvent =
+  /** `endedAt`: lúc người nói nói xong đoạn này (epoch ms), dùng để đo độ trễ. */
+  { type: 'interim' | 'final'; text: string; lang: string; endedAt?: number } | { type: 'end' };
 
 /** Một phiên nhận dạng cho một mic. Frame là kiểu âm thanh của hạ tầng. */
 export interface SttStream<Frame> {
