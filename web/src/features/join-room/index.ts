@@ -1,2 +1,3 @@
-export type { Connection } from './model/connection'
-export { JoinRoomForm } from './ui/JoinRoomForm'
+export { Lobby } from './ui/Lobby'
+export { RoomEntry } from './ui/RoomEntry'
+export { isRoomCode, type Session } from './model/connection'

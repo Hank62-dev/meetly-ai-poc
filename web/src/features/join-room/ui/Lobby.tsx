@@ -1,0 +1,113 @@
+import { createLocalVideoTrack, type LocalVideoTrack } from 'livekit-client'
+import { Mic, MicOff, Video, VideoOff } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { IS_DEPLOYED } from '@/shared/config/api'
+import { recall, remember } from '@/shared/lib/storage'
+import { requestToken, wakeApi } from '../api/requestToken'
+import { MAX_NAME_LENGTH, type Session } from '../model/connection'
+
+export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Session) => void }) {
+  const [name, setName] = useState(() => recall('name'))
+  const [code, setCode] = useState(() => recall('code'))
+  const [audio, setAudio] = useState(() => recall('mic') !== 'off')
+  const [video, setVideo] = useState(() => recall('camera') !== 'off')
+  const [error, setError] = useState('')
+  const [joining, setJoining] = useState(false)
+
+  useEffect(wakeApi, [])
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    setError('')
+    setJoining(true)
+    try {
+      const connection = await requestToken(room, name, code)
+      remember('name', name)
+      remember('code', code)
+      remember('mic', audio ? 'on' : 'off')
+      remember('camera', video ? 'on' : 'off')
+      onJoin({ ...connection, audio, video })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Không vào được phòng.')
+      setJoining(false)
+    }
+  }
+
+  return (
+    <div className="lobby">
+      <div>
+        <Preview enabled={video} name={name} />
+        <div className="preview-toggles">
+          <DeviceSwitch on={audio} onToggle={() => setAudio(!audio)} label="Mic" icon={audio ? Mic : MicOff} />
+          <DeviceSwitch on={video} onToggle={() => setVideo(!video)} label="Camera" icon={video ? Video : VideoOff} />
+        </div>
+      </div>
+      <form className="card lobby-form" onSubmit={submit}>
+        <h1>Sẵn sàng vào họp?</h1>
+        <p className="muted">Phòng <strong className="room-code">{room}</strong></p>
+        <label>
+          Tên của bạn
+          <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={MAX_NAME_LENGTH} autoComplete="name" />
+        </label>
+        {IS_DEPLOYED && (
+          <label>
+            Mã truy cập
+            <input type="password" value={code} onChange={(e) => setCode(e.target.value)} required />
+          </label>
+        )}
+        {error && <p role="alert" className="error">{error}</p>}
+        <button type="submit" className="btn btn-primary btn-lg" disabled={joining}>
+          {joining ? 'Đang vào phòng…' : 'Vào phòng'}
+        </button>
+        <p className="notice">
+          Lời nói trong phòng được gửi tới dịch vụ nhận dạng và dịch. Đây là bản thử nghiệm, đừng trao đổi thông tin nhạy cảm.
+        </p>
+      </form>
+    </div>
+  )
+}
+
+function DeviceSwitch({ on, onToggle, label, icon: Icon }: { on: boolean; onToggle: () => void; label: string; icon: typeof Mic }) {
+  return (
+    <button type="button" className={on ? 'btn btn-outline' : 'btn btn-off'} onClick={onToggle} aria-pressed={on}>
+      <Icon aria-hidden="true" />
+      {label}
+    </button>
+  )
+}
+
+function Preview({ enabled, name }: { enabled: boolean; name: string }) {
+  const element = useRef<HTMLVideoElement>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    if (!enabled) return
+    let track: LocalVideoTrack | undefined
+    let stopped = false
+    createLocalVideoTrack()
+      .then((created) => {
+        if (stopped) return created.stop()
+        track = created
+        setFailed(false)
+        if (element.current) created.attach(element.current)
+      })
+      .catch(() => setFailed(true))
+    return () => {
+      stopped = true
+      track?.stop()
+    }
+  }, [enabled])
+
+  return (
+    <div className="preview">
+      {enabled && !failed
+        ? <video ref={element} muted playsInline aria-label="Hình từ camera của bạn" />
+        : (
+          <div className="preview-off">
+            <span className="avatar avatar-lg" aria-hidden="true">{name.trim().charAt(0).toUpperCase() || '?'}</span>
+            <p>{failed && enabled ? 'Không mở được camera. Kiểm tra quyền của trình duyệt.' : 'Camera đang tắt'}</p>
+          </div>
+        )}
+    </div>
+  )
+}
