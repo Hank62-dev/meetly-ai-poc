@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
-import { requestToken } from '../api/requestToken'
+import { useEffect, useState, type FormEvent } from 'react'
+import { IS_DEPLOYED } from '@/shared/config/api'
+import { requestToken, wakeApi } from '../api/requestToken'
 import { MAX_NAME_LENGTH, ROOM_PATTERN, type Connection } from '../model/connection'
 
 type Props = {
@@ -10,15 +11,18 @@ type Props = {
 export function JoinRoomForm({ defaultRoom = '', onJoin }: Props) {
   const [room, setRoom] = useState(defaultRoom)
   const [name, setName] = useState('')
+  const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [joining, setJoining] = useState(false)
+
+  useEffect(wakeApi, [])
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     setError('')
     setJoining(true)
     try {
-      onJoin(room, await requestToken(room, name))
+      onJoin(room, await requestToken(room, name, code))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không vào được phòng.')
     } finally {
@@ -51,6 +55,12 @@ export function JoinRoomForm({ defaultRoom = '', onJoin }: Props) {
           autoComplete="name"
         />
       </label>
+      {IS_DEPLOYED && (
+        <label>
+          Mã truy cập
+          <input type="password" value={code} onChange={(e) => setCode(e.target.value)} required />
+        </label>
+      )}
       {error && <p role="alert" className="error">{error}</p>}
       <button type="submit" disabled={joining}>
         {joining ? 'Đang vào phòng…' : 'Vào phòng'}
