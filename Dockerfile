@@ -1,4 +1,4 @@
-# Build từ gốc repo: docker build -f agent/Dockerfile .
+# Image của agent. Nằm ở gốc repo vì LiveKit Cloud build từ đây: lk agent deploy
 FROM node:22-slim
 # rtc-node (Rust) đọc chứng chỉ của hệ điều hành để nối TLS.
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*

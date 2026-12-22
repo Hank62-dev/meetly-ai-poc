@@ -2,6 +2,9 @@
 **/bin
 **/obj
 **/dist
+bench
+web
+docs
 .git
 .env
 .env.*

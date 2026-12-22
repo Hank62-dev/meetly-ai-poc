@@ -1,5 +1,8 @@
 {
   "name": "meetly-ai-poc",
   "private": true,
-  "packageManager": "pnpm@11.22.0"
+  "packageManager": "pnpm@11.22.0",
+  "dependencies": {
+    "@livekit/agents": "1.12.1"
+  }
 }

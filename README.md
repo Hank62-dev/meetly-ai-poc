@@ -26,8 +26,12 @@ Thiết bị khác (điện thoại) cần HTTPS mới dùng được mic. Token
 ## Deploy
 
 - **Web:** Vercel, cấu hình ở `vercel.json`. Biến build `VITE_API_URL` trỏ tới API.
-- **API:** Render (Blueprint `render.yaml`, gói free). Nhập `ACCESS_CODE` và ba biến `LIVEKIT_*` trên dashboard. Máy free ngủ sau 15 phút, lần gọi đầu chờ khoảng một phút.
-- **Agent:** chưa deploy. Ở 512 MB và 0,1 CPU (mức của Render free) nó gần như không ra phụ đề; 0,5 CPU thì chạy đúng (thử bằng `agent/Dockerfile`, 2 người). Tạm chạy trên máy: `pnpm --filter agent dev` phục vụ cả bản deploy.
+- **API:** Render (Blueprint `render.yaml`, gói free). Nhập `ACCESS_CODE` và ba biến `LIVEKIT_*` trên dashboard. Máy free ngủ sau 15 phút không có request, lần gọi đầu chờ khoảng một phút.
+- **Agent:** LiveKit Cloud Agents, build từ `Dockerfile` ở gốc repo. Không đưa lên Render free được: ở 512 MB và 0,1 CPU nó gần như không ra phụ đề.
+  - Lần đầu: `lk cloud auth`, rồi `lk agent create --region ap-south --secrets-file <file>` (file chứa `GEMINI_*` và `STT_PROVIDER`; `LIVEKIT_*` được cấp sẵn).
+  - Sau khi sửa code: `lk agent deploy`. Xem log: `lk agent logs`.
+  - Gói Build có 1.000 phút agent mỗi tháng và có thể mất 10-20 giây để agent vào phòng sau lúc rảnh.
+  - Chạy local thì giữ `AGENT_NAME=meetly-poc-local` trong `.env`.
 
 ## Đo đạc
 

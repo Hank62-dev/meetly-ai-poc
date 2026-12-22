@@ -12,3 +12,5 @@ recordings/
 *.wav
 *.log
 .vercel
+# cấu hình agent LiveKit Cloud của từng người
+livekit.toml
