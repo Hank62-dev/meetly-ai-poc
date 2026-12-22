@@ -186,9 +186,11 @@ Spike:
 
 ### Giai đoạn 4: Tóm tắt
 
-- [ ] Use case tóm tắt cộng dồn, RPC, hẹn giờ, dọn timer khi job kết thúc.
-- [ ] UI hiển thị ý chính và việc cần làm, có nút tóm tắt ngay.
-- [ ] Ghi bản cuối ra file khi phòng đóng.
+- [x] Use case tóm tắt cộng dồn, RPC, hẹn giờ, dọn timer khi job kết thúc.
+- [x] UI hiển thị ý chính và việc cần làm, có nút tóm tắt ngay.
+- [x] Ghi bản cuối ra file khi phòng đóng.
+
+Đã làm: tóm tắt viết bằng tiếng Việt; người vào sau bấm nút để nhận bản gần nhất; bản tải về từ web gồm cả tóm tắt (agent trên cloud không giữ file). Đã thử với giọng tổng hợp vài chục giây, chưa thử buổi 15 phút. Model có thể trả 503 khi đông, và từng gán việc sai người trong một lần thử.
 
 **Xong khi:** tóm tắt một buổi 15 phút không bịa người hay việc; phòng im lặng không phát sinh lần gọi nào.
 
