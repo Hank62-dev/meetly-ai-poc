@@ -205,6 +205,8 @@ Cách đọc số đo: khi phòng đóng, agent ghi `agent/out/*.json` và một
 
 Thêm sau kế hoạch: phụ đề mặc định tắt, mỗi người tự bật thì agent mới gửi lời họ tới STT (attribute `ai.captions`); chat chữ trong phòng (`lk.chat`, không dịch, không đưa vào tóm tắt).
 
+Agent không tự vào phòng nữa: chủ tọa (người tạo phòng) mời vào hoặc ra qua `POST /api/agent`, kèm `hostKey` = HMAC của mã phòng do `POST /api/rooms` cấp. Phòng vào bằng mã tự gõ thì không có chủ tọa. Mỗi lần mời lại, bản tóm tắt bắt đầu từ đầu.
+
 ## 7. Rủi ro
 
 | Rủi ro | Xử lý |
