@@ -13,15 +13,23 @@ import {
 import {
   AGENT_NAME,
   STT_STATUS_ATTRIBUTE,
+  SUMMARIZE_RPC,
+  SUMMARY_TOPIC,
   TRANSCRIPT_TOPIC,
   TRANSLATE_ATTRIBUTE,
   TRANSLATION_TOPIC,
 } from '@poc/protocol';
 import { Captioner } from './application/captioner.ts';
+import { SummaryKeeper } from './application/summaryKeeper.ts';
 import { TranslationQueue } from './application/translationQueue.ts';
+import { toMarkdown } from './domain/summaryRules.ts';
+import { createGeminiSummarizer } from './infrastructure/geminiSummarizer.ts';
+import { saveSummary } from './infrastructure/summaryFile.ts';
 import { createGeminiTranslator } from './infrastructure/geminiTranslator.ts';
 import { openSttStream, sttProvider } from './infrastructure/sttStream.ts';
 import { openTrackAudio } from './infrastructure/roomAudio.ts';
+
+const SUMMARY_EVERY_MS = 3 * 60_000;
 
 export default defineAgent({
   entry: async (ctx: JobContext) => {
@@ -30,6 +38,7 @@ export default defineAgent({
     const provider = sttProvider(process.env.STT_PROVIDER);
     logger.info(`STT: ${provider}`);
     const translations = createTranslations(ctx, report);
+    const summaries = createSummaries(ctx, report);
     let open = 0;
     const captioner = new Captioner({
       openStt: () => {
@@ -47,6 +56,8 @@ export default defineAgent({
         };
       },
       publish: async (transcript) => {
+        // Ghi trước khi gửi: lúc phòng đóng không gửi được nữa nhưng vẫn cần cho bản tóm tắt cuối.
+        if (transcript.isFinal) summaries?.add(transcript);
         await ctx.room.localParticipant?.sendText(JSON.stringify(transcript), { topic: TRANSCRIPT_TOPIC });
         // Câu gốc đã đi trước, bản dịch gửi sau theo segmentId.
         if (transcript.isFinal) translations?.submit(transcript);
@@ -86,10 +97,39 @@ export default defineAgent({
     ctx.addShutdownCallback(async () => {
       await captioner.stopAll();
       translations?.stop();
+      clearInterval(timer);
+      const summary = await summaries?.finish();
+      if (!summary) return;
+      // Máy cloud có thể không cho ghi, mà đĩa ở đó cũng không giữ lại.
+      await saveSummary(ctx.room.name ?? 'room', toMarkdown(summary))
+        .then((path) => logger.info(`Đã ghi tóm tắt: ${path}`))
+        .catch((error) => report('Không ghi được tóm tắt', error));
     });
+    let timer: ReturnType<typeof setInterval> | undefined;
     await ctx.connect(undefined, AutoSubscribe.AUDIO_ONLY);
+    if (summaries) {
+      ctx.room.localParticipant?.registerRpcMethod(SUMMARIZE_RPC, () => summaries.request());
+      timer = setInterval(() => void summaries.periodic(), SUMMARY_EVERY_MS);
+    }
   },
 });
+
+function createSummaries(ctx: JobContext, report: (message: string, error?: unknown) => void) {
+  const { GEMINI_API_KEY, GEMINI_SUMMARY_MODEL, GEMINI_TRANSLATE_MODEL, GEMINI_TRANSLATE_FALLBACK_MODEL } = process.env;
+  if (!GEMINI_API_KEY) return null;
+  const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+  const lite = [GEMINI_TRANSLATE_FALLBACK_MODEL || 'gemini-3.5-flash-lite', GEMINI_TRANSLATE_MODEL || 'gemini-3.1-flash-lite'];
+  return new SummaryKeeper({
+    // Model lite hay trả 503 lúc đông: thử thêm một lượt. Tổng thời gian ngắn hơn hạn chờ của nút bấm (40 giây).
+    live: createGeminiSummarizer(ai, [...lite, lite[0]!], 12_000),
+    // Phải xong trước khi agent bị tắt (60 giây).
+    final: createGeminiSummarizer(ai, [GEMINI_SUMMARY_MODEL || 'gemini-3.8-flash', lite[0]!], 20_000),
+    publish: async (summary) => {
+      await ctx.room.localParticipant?.sendText(JSON.stringify(summary), { topic: SUMMARY_TOPIC });
+    },
+    log: report,
+  });
+}
 
 function createTranslations(ctx: JobContext, report: (message: string, error?: unknown) => void) {
   const { GEMINI_API_KEY, GEMINI_TRANSLATE_MODEL, GEMINI_TRANSLATE_FALLBACK_MODEL } = process.env;
