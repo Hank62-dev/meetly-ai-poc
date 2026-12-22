@@ -10,7 +10,9 @@ import {
 import { Track } from 'livekit-client'
 
 export function VideoStage() {
+  // Trợ lý không có hình, không chiếm một ô trong lưới.
   const tracks = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }], { onlySubscribed: false })
+    .filter((t) => !t.participant.isAgent)
 
   return (
     <>

@@ -2,6 +2,7 @@ import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { JoinRoomForm, type Connection } from '@/features/join-room'
+import { AiPanel } from '@/widgets/ai-panel'
 import { VideoStage } from '@/widgets/video-stage'
 
 export function RoomPage() {
@@ -20,7 +21,7 @@ export function RoomPage() {
           defaultRoom={room}
           onJoin={(name, next) => navigate(`/room/${name}`, { state: next, replace: true })}
         />
-        <p className="notice">Bản thử nghiệm. Đừng trao đổi thông tin nhạy cảm trong phòng.</p>
+        <p className="notice">Bản thử nghiệm. Lời nói trong phòng được gửi tới dịch vụ nhận dạng giọng nói để làm phụ đề. Đừng trao đổi thông tin nhạy cảm trong phòng.</p>
       </main>
     )
   }
@@ -53,7 +54,12 @@ export function RoomPage() {
           {error} <Link to="/">Về trang đầu</Link>
         </p>
       )}
-      <VideoStage />
+      <div className="room-body">
+        <div className="room-main">
+          <VideoStage />
+        </div>
+        <AiPanel />
+      </div>
       <RoomAudioRenderer />
     </LiveKitRoom>
   )
