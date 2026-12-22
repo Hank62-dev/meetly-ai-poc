@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { GoogleGenAI } from '@google/genai';
 import { AutoSubscribe, cli, defineAgent, log, ServerOptions, type JobContext } from '@livekit/agents';
 import {
   ParticipantKind,
@@ -9,8 +10,16 @@ import {
   type Participant,
   type TrackPublication,
 } from '@livekit/rtc-node';
-import { AGENT_NAME, STT_STATUS_ATTRIBUTE, TRANSCRIPT_TOPIC } from '@poc/protocol';
+import {
+  AGENT_NAME,
+  STT_STATUS_ATTRIBUTE,
+  TRANSCRIPT_TOPIC,
+  TRANSLATE_ATTRIBUTE,
+  TRANSLATION_TOPIC,
+} from '@poc/protocol';
 import { Captioner } from './application/captioner.ts';
+import { TranslationQueue } from './application/translationQueue.ts';
+import { createGeminiTranslator } from './infrastructure/geminiTranslator.ts';
 import { openSttStream, sttProvider } from './infrastructure/sttStream.ts';
 import { openTrackAudio } from './infrastructure/roomAudio.ts';
 
@@ -20,6 +29,7 @@ export default defineAgent({
     const report = (message: string, error?: unknown) => logger.warn({ err: error }, message);
     const provider = sttProvider(process.env.STT_PROVIDER);
     logger.info(`STT: ${provider}`);
+    const translations = createTranslations(ctx, report);
     let open = 0;
     const captioner = new Captioner({
       openStt: () => {
@@ -38,6 +48,8 @@ export default defineAgent({
       },
       publish: async (transcript) => {
         await ctx.room.localParticipant?.sendText(JSON.stringify(transcript), { topic: TRANSCRIPT_TOPIC });
+        // Câu gốc đã đi trước, bản dịch gửi sau theo segmentId.
+        if (transcript.isFinal) translations?.submit(transcript);
       },
       reportHealth: (ok) => {
         const value = ok ? '' : 'error';
@@ -71,10 +83,37 @@ export default defineAgent({
       .on(RoomEvent.ParticipantDisconnected, (participant) => {
         for (const publication of participant.trackPublications.values()) ignore(publication);
       });
-    ctx.addShutdownCallback(() => captioner.stopAll());
+    ctx.addShutdownCallback(async () => {
+      await captioner.stopAll();
+      translations?.stop();
+    });
     await ctx.connect(undefined, AutoSubscribe.AUDIO_ONLY);
   },
 });
+
+function createTranslations(ctx: JobContext, report: (message: string, error?: unknown) => void) {
+  const { GEMINI_API_KEY, GEMINI_TRANSLATE_MODEL, GEMINI_TRANSLATE_FALLBACK_MODEL } = process.env;
+  if (!GEMINI_API_KEY) {
+    report('Thiếu GEMINI_API_KEY, tắt dịch');
+    return null;
+  }
+  const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+  return new TranslationQueue({
+    primary: createGeminiTranslator(ai, GEMINI_TRANSLATE_MODEL || 'gemini-3.1-flash-lite'),
+    fallback: createGeminiTranslator(ai, GEMINI_TRANSLATE_FALLBACK_MODEL || 'gemini-3.5-flash-lite'),
+    listeners: (lang) =>
+      [...ctx.room.remoteParticipants.values()]
+        .filter((p) => p.attributes[TRANSLATE_ATTRIBUTE] === lang)
+        .map((p) => p.identity),
+    publish: async (translation, to) => {
+      await ctx.room.localParticipant?.sendText(JSON.stringify(translation), {
+        topic: TRANSLATION_TOPIC,
+        destinationIdentities: to,
+      });
+    },
+    log: report,
+  });
+}
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   cli.runApp(new ServerOptions({ agent: fileURLToPath(import.meta.url), agentName: AGENT_NAME }));
