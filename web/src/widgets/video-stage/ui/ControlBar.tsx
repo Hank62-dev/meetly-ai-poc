@@ -1,10 +1,13 @@
-import { DisconnectButton, MediaDeviceMenu, StartAudio, useTrackToggle } from '@livekit/components-react'
+import { MediaDeviceMenu, StartAudio, useTrackToggle } from '@livekit/components-react'
 import { Track } from 'livekit-client'
-import { Mic, MicOff, PanelRight, PhoneOff, Video, VideoOff } from 'lucide-react'
+import { Mic, MicOff, PanelRight, Video, VideoOff } from 'lucide-react'
 import { CaptioningButton } from '@/features/toggle-captioning'
 import { useShortcut } from '@/shared/lib/useShortcut'
+import { LeaveButton } from './LeaveButton'
 
-export function ControlBar({ panelOpen, unread, onTogglePanel }: { panelOpen: boolean; unread: boolean; onTogglePanel: () => void }) {
+type Props = { panelOpen: boolean; unread: boolean; onTogglePanel: () => void; confirmLeave: boolean }
+
+export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave }: Props) {
   useShortcut('b', onTogglePanel)
 
   return (
@@ -26,9 +29,7 @@ export function ControlBar({ panelOpen, unread, onTogglePanel }: { panelOpen: bo
         <PanelRight aria-hidden="true" />
         {unread && <i className="unread" aria-hidden="true" />}
       </button>
-      <DisconnectButton className="round round-leave" aria-label="Rời phòng" title="Rời phòng">
-        <PhoneOff aria-hidden="true" />
-      </DisconnectButton>
+      <LeaveButton confirm={confirmLeave} />
     </div>
   )
 }
