@@ -1,7 +1,11 @@
 import { MediaDeviceMenu, StartAudio, useTrackToggle } from '@livekit/components-react'
 import { Track } from 'livekit-client'
 import { Mic, MicOff, PanelRight, Video, VideoOff } from 'lucide-react'
+import { RaiseHandButton } from '@/features/raise-hand'
+import { ReactionButton } from '@/features/reactions'
+import { ShareScreenButton } from '@/features/share-screen'
 import { CaptioningButton } from '@/features/toggle-captioning'
+import { EffectsButton } from '@/features/video-effects'
 import { useShortcut } from '@/shared/lib/useShortcut'
 import { LeaveButton } from './LeaveButton'
 
@@ -17,6 +21,10 @@ export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave }: P
       <DeviceControl source={Track.Source.Microphone} kind="audioinput" label="Mic" shortcut="m" On={Mic} Off={MicOff} />
       <DeviceControl source={Track.Source.Camera} kind="videoinput" label="Camera" shortcut="v" On={Video} Off={VideoOff} />
       <CaptioningButton />
+      <ShareScreenButton />
+      <ReactionButton />
+      <RaiseHandButton />
+      <EffectsButton />
       <button
         type="button"
         className={panelOpen ? 'round round-active' : 'round'}
