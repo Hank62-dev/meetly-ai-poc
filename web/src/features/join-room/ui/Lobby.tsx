@@ -60,7 +60,7 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
           {joining ? 'Đang vào phòng…' : 'Vào phòng'}
         </button>
         <p className="notice">
-          Lời nói trong phòng được gửi tới dịch vụ nhận dạng và dịch. Đây là bản thử nghiệm, đừng trao đổi thông tin nhạy cảm.
+          Khi bạn bật Phụ đề, lời bạn nói được gửi tới dịch vụ nhận dạng và dịch. Đây là bản thử nghiệm, đừng trao đổi thông tin nhạy cảm.
         </p>
       </form>
     </div>

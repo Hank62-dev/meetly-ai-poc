@@ -1,10 +1,11 @@
 import { DisconnectButton, MediaDeviceMenu, StartAudio, useTrackToggle } from '@livekit/components-react'
 import { Track } from 'livekit-client'
-import { Captions, Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react'
+import { Mic, MicOff, PanelRight, PhoneOff, Video, VideoOff } from 'lucide-react'
+import { CaptioningButton } from '@/features/toggle-captioning'
 import { useShortcut } from '@/shared/lib/useShortcut'
 
-export function ControlBar({ captionsOpen, onToggleCaptions }: { captionsOpen: boolean; onToggleCaptions: () => void }) {
-  useShortcut('c', onToggleCaptions)
+export function ControlBar({ panelOpen, unread, onTogglePanel }: { panelOpen: boolean; unread: boolean; onTogglePanel: () => void }) {
+  useShortcut('b', onTogglePanel)
 
   return (
     <div className="control-bar">
@@ -12,16 +13,18 @@ export function ControlBar({ captionsOpen, onToggleCaptions }: { captionsOpen: b
       <StartAudio label="Bật tiếng" className="btn btn-primary" />
       <DeviceControl source={Track.Source.Microphone} kind="audioinput" label="Mic" shortcut="m" On={Mic} Off={MicOff} />
       <DeviceControl source={Track.Source.Camera} kind="videoinput" label="Camera" shortcut="v" On={Video} Off={VideoOff} />
+      <CaptioningButton />
       <button
         type="button"
-        className={captionsOpen ? 'round round-active' : 'round'}
-        onClick={onToggleCaptions}
-        aria-pressed={captionsOpen}
-        aria-label="Phụ đề"
-        title={`${captionsOpen ? 'Ẩn' : 'Hiện'} phụ đề (C)`}
-        aria-keyshortcuts="C"
+        className={panelOpen ? 'round round-active' : 'round'}
+        onClick={onTogglePanel}
+        aria-pressed={panelOpen}
+        aria-label={unread ? 'Bảng bên, có tin nhắn mới' : 'Bảng bên'}
+        aria-keyshortcuts="B"
+        title={`${panelOpen ? 'Ẩn' : 'Hiện'} phụ đề, tóm tắt, chat (B)`}
       >
-        <Captions aria-hidden="true" />
+        <PanelRight aria-hidden="true" />
+        {unread && <i className="unread" aria-hidden="true" />}
       </button>
       <DisconnectButton className="round round-leave" aria-label="Rời phòng" title="Rời phòng">
         <PhoneOff aria-hidden="true" />

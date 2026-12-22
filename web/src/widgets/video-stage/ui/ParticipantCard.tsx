@@ -1,6 +1,7 @@
-import { isTrackReference, useIsMuted, useIsSpeaking, useTrackRefContext, VideoTrack } from '@livekit/components-react'
+import { isTrackReference, useIsMuted, useParticipantAttribute, useIsSpeaking, useTrackRefContext, VideoTrack } from '@livekit/components-react'
+import { CAPTIONS_ATTRIBUTE } from '@poc/protocol'
 import { Track } from 'livekit-client'
-import { MicOff } from 'lucide-react'
+import { Captions, MicOff } from 'lucide-react'
 
 export function ParticipantCard() {
   const trackRef = useTrackRefContext()
@@ -8,6 +9,7 @@ export function ParticipantCard() {
   const speaking = useIsSpeaking(participant)
   const muted = useIsMuted({ participant, source: Track.Source.Microphone })
   const cameraOff = useIsMuted({ participant, source: Track.Source.Camera })
+  const captioned = useParticipantAttribute(CAPTIONS_ATTRIBUTE, { participant }) === 'on'
   const name = participant.name || participant.identity
 
   return (
@@ -19,6 +21,7 @@ export function ParticipantCard() {
         {muted && <MicOff aria-label="Đang tắt mic" />}
         {name}
         {participant.isLocal && ' (bạn)'}
+        {captioned && <Captions className="tile-captioned" aria-label="Đang bật phụ đề" />}
       </p>
     </div>
   )
