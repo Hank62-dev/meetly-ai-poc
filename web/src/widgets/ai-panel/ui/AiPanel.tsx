@@ -1,22 +1,27 @@
-import { useParticipantAttribute, useRemoteParticipants } from '@livekit/components-react'
+import { useChat, useParticipantAttribute, useRemoteParticipants } from '@livekit/components-react'
 import { STT_STATUS_ATTRIBUTE, type Transcript } from '@poc/protocol'
 import type { Participant } from 'livekit-client'
 import { ArrowDown, Captions, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { SummaryView, useSummary } from '@/entities/summary'
 import { TranscriptLine, translationKey, useTranscriptLog, useTranslations } from '@/entities/transcript'
+import { ChatView } from '@/features/chat'
 import { LanguagePicker, type LanguageChoice } from '@/features/choose-language'
 import { DownloadTranscript } from '@/features/export-transcript'
 import { SummarizeButton } from '@/features/request-summary'
 import { useShortcut } from '@/shared/lib/useShortcut'
 import { recall, remember } from '@/shared/lib/storage'
 
-const TABS = [{ id: 'captions', label: 'Phụ đề' }, { id: 'summary', label: 'Tóm tắt' }] as const
+const TABS = [{ id: 'captions', label: 'Phụ đề' }, { id: 'summary', label: 'Tóm tắt' }, { id: 'chat', label: 'Chat' }] as const
 
 /** Luôn được gắn kể cả khi ẩn, để không mất phụ đề trong lúc đóng khung. */
-export function AiPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+type Props = { open: boolean; onClose: () => void; onUnread: (unread: boolean) => void }
+
+export function AiPanel({ open, onClose, onUnread }: Props) {
   const log = useTranscriptLog()
   const summary = useSummary()
+  const { chatMessages, send } = useChat()
+  const [readCount, setReadCount] = useState(0)
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('captions')
   const translations = useTranslations()
   const [language, setLanguage] = useState<LanguageChoice>(() => (recall('language') || 'off') as LanguageChoice)
@@ -30,31 +35,42 @@ export function AiPanel({ open, onClose }: { open: boolean; onClose: () => void 
     if (following && list.current) list.current.scrollTop = list.current.scrollHeight
   }, [log, translations, following, open, tab])
 
-  useShortcut('t', () => { if (open) setTab((current) => (current === 'captions' ? 'summary' : 'captions')) })
+  useShortcut('t', () => {
+    if (open) setTab((current) => TABS[(TABS.findIndex((t) => t.id === current) + 1) % TABS.length]!.id)
+  })
+
+  // Đang xem tab chat thì coi như đã đọc hết.
+  const reading = open && tab === 'chat'
+  if (reading && readCount !== chatMessages.length) setReadCount(chatMessages.length)
+  const unread = !reading && chatMessages.slice(readCount).some((m) => !m.from?.isLocal)
+  useEffect(() => onUnread(unread), [unread, onUnread])
 
   const translationOf = (line: Transcript) => translations.get(translationKey(line.segmentId, language))
 
   return (
-    <aside className="ai-panel card" aria-label="Phụ đề và tóm tắt" hidden={!open}>
+    <aside className="ai-panel card" aria-label="Phụ đề, tóm tắt và chat" hidden={!open}>
       <header className="panel-header">
         <div className="panel-title">
           <div className="tabs" role="tablist">
             {TABS.map(({ id, label }) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} aria-keyshortcuts="T" title="Đổi tab (T)" onClick={() => setTab(id)}>
                 {label}
+                {id === 'chat' && unread && <i className="unread" aria-label="có tin mới" />}
               </button>
             ))}
           </div>
           <p className={agent ? 'live-dot' : 'live-dot waiting'} role="status">
-            {agent ? 'Trợ lý đang nghe' : 'Đang mời trợ lý vào phòng…'}
+            {agent ? 'Trợ lý đã vào phòng' : 'Đang mời trợ lý vào phòng…'}
           </p>
         </div>
         <DownloadTranscript lines={log} translationOf={(line) => translationOf(line)?.text} summary={summary} />
-        <button type="button" className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Ẩn phụ đề">
+        <button type="button" className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Ẩn bảng bên">
           <X aria-hidden="true" />
         </button>
       </header>
-      {tab === 'summary' ? (
+      {tab === 'chat' ? (
+        <ChatView messages={chatMessages} send={send} />
+      ) : tab === 'summary' ? (
         <>
           {summary ? <SummaryView summary={summary} /> : (
             <div className="panel-empty">
@@ -77,7 +93,7 @@ export function AiPanel({ open, onClose }: { open: boolean; onClose: () => void 
           {log.length === 0 ? (
             <div className="panel-empty">
               <Captions aria-hidden="true" />
-              <p>Bật mic và nói, lời của mọi người sẽ hiện ở đây.</p>
+              <p>Bấm nút <strong>Phụ đề</strong> ở thanh dưới rồi nói. Chỉ lời của người đã bật mới hiện ở đây.</p>
             </div>
           ) : (
             <ol

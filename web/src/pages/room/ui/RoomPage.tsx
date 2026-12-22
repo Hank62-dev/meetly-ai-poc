@@ -18,7 +18,8 @@ export function RoomPage() {
 
 function Meeting({ room }: { room: string }) {
   const [session, setSession] = useState<Session | null>(null)
-  const [captionsOpen, setCaptionsOpen] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(true)
+  const [unread, setUnread] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
 
@@ -62,9 +63,9 @@ function Meeting({ room }: { room: string }) {
       <div className="room-body">
         <div className="room-main">
           <VideoStage />
-          <ControlBar captionsOpen={captionsOpen} onToggleCaptions={() => setCaptionsOpen((open) => !open)} />
+          <ControlBar panelOpen={panelOpen} unread={unread} onTogglePanel={() => setPanelOpen((open) => !open)} />
         </div>
-        <AiPanel open={captionsOpen} onClose={() => setCaptionsOpen(false)} />
+        <AiPanel open={panelOpen} onClose={() => setPanelOpen(false)} onUnread={setUnread} />
       </div>
       <RoomAudioRenderer />
     </LiveKitRoom>

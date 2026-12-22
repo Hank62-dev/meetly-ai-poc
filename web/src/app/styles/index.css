@@ -362,3 +362,24 @@ input:not([type='radio']) {
   .entry-actions { flex-direction: column; align-items: stretch; max-width: 20rem; margin: 0 auto; }
   .code-field { width: 100%; }
 }
+
+/* Nút phụ đề cho lời mình: có chữ, để không lẫn với nút ẩn hiện bảng bên. */
+.captioning { display: inline-flex; align-items: center; gap: 0.4rem; height: 2.75rem; padding: 0 0.9rem; border: 0; border-radius: 999px; background: var(--secondary); color: var(--foreground); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.captioning:disabled { opacity: 0.6; }
+.captioning-on { background: var(--primary); color: var(--primary-foreground); }
+.tile-name svg.lucide.tile-captioned { color: #6ee7b7; }
+.round { position: relative; }
+.unread { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--destructive); }
+.round .unread { position: absolute; top: 0.45rem; right: 0.45rem; }
+.tabs .unread { margin-left: 0.25rem; vertical-align: top; }
+.ai-panel ol.chat { display: grid; align-content: start; gap: 0.75rem; }
+.chat li { display: grid; justify-items: start; gap: 0.15rem; }
+.chat li.chat-mine { justify-items: end; }
+.chat-bubble { max-width: 85%; padding: 0.4rem 0.75rem; border-radius: var(--radius); background: var(--secondary); font-size: 0.9375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-mine .chat-bubble { background: var(--brand-soft); }
+.chat-form { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; border-top: 1px solid var(--border); }
+.chat-form input:not([type='radio']) { min-width: 0; border-radius: 999px; }
+@media (max-width: 480px) {
+  .control-bar { gap: 0.4rem; }
+  .captioning { padding: 0 0.7rem; }
+}
