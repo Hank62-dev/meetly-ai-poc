@@ -51,8 +51,11 @@ và tóm tắt ý chính, việc cần làm.
 | 🌏 **Dịch theo từng người** | Mỗi người tự chọn đọc tiếng Việt, tiếng Anh hoặc không dịch. Câu nói trộn hai thứ tiếng vẫn được xử lý. |
 | ✨ **Tóm tắt** | Ý chính và việc cần làm kèm người phụ trách. Tự cập nhật trong lúc họp, hoặc bấm khi cần. |
 | 📝 **Chat và biên bản** | Chat chữ trong phòng. Tải tóm tắt và phụ đề về dạng văn bản. |
+| 🖼️ **Nền và bộ lọc** | Làm mờ nền, nền ảo, ảnh tự chọn (xử lý ngay trên máy) và bộ lọc màu. |
+| 🖥️ **Tương tác** | Chia sẻ màn hình, giơ tay, thả biểu tượng kèm pháo giấy. |
+| 📅 **Họp ngay hoặc họp sau** | Tạo sẵn liên kết, hẹn giờ, thêm vào Google Calendar hoặc file `.ics`. Danh sách lưu trên trình duyệt. |
 | 📊 **Đo đạc** | Agent ghi độ trễ, số lần gọi Gemini, token, phút nhận dạng và phút agent. |
-| ⌨️ **Phím tắt** | `M` mic · `V` camera · `C` phụ đề cho lời mình · `B` ẩn hiện bảng bên · `T` đổi tab |
+| ⌨️ **Phím tắt** | `M` mic · `V` camera · `C` phụ đề cho lời mình · `H` giơ tay · `B` ẩn hiện bảng bên · `T` đổi tab |
 
 <p align="center">
   <img src="docs/images/room-mobile.png" alt="Phòng họp trên điện thoại, giao diện tối" width="280" />
