@@ -64,10 +64,11 @@ meetly-ai-poc/
 │   ├── widgets/             video-stage, ai-panel
 │   ├── features/            join-room, choose-language, request-summary
 │   ├── entities/            transcript, summary
-│   └── shared/              api, config, ui, protocol
+│   └── shared/              api, config, ui
 ├── api/
 │   ├── src/Poc.Api/         Features/Token, Program.cs
 │   └── tests/Poc.Api.Tests/
+├── protocol/src/            kiểu dữ liệu chung của web và agent (Zod)
 ├── agent/src/
 │   ├── domain/              segment, transcript log, quy tắc dịch/tóm tắt
 │   ├── application/         ports (Stt, Translator, Summarizer, RoomPublisher), use-cases
@@ -79,7 +80,7 @@ meetly-ai-poc/
 
 `api` chỉ có một endpoint nên để một project, chia theo feature. Bốn project Clean Architecture là thừa ở quy mô này. `agent` chia tầng vì cần đổi nhà cung cấp STT/LLM và test không cần gọi API thật.
 
-Dùng pnpm workspace cho `web` và `agent`.
+Dùng pnpm workspace cho `web`, `agent` và `protocol`.
 
 ## 5. Giao thức
 
@@ -163,11 +164,13 @@ Spike:
 
 ### Giai đoạn 2: Phụ đề trực tiếp
 
-- [ ] Đặt `agentName` và gọi agent đích danh (explicit dispatch): project LiveKit đang dùng chung với app khác.
-- [ ] Agent vào phòng, mở và đóng luồng STT khi người tham gia vào, rời, tắt mic.
-- [ ] Gửi `ai.transcript` (bản tạm và bản cuối).
-- [ ] `ai-panel` hiển thị, tự cuộn, có trạng thái "agent chưa vào phòng".
-- [ ] Unit test transcript log; test use case với STT giả.
+- [x] Đặt `agentName` và gọi agent đích danh (explicit dispatch): project LiveKit đang dùng chung với app khác.
+- [x] Agent vào phòng, mở và đóng luồng STT khi người tham gia vào, rời, tắt mic.
+- [x] Gửi `ai.transcript` (bản tạm và bản cuối).
+- [x] `ai-panel` hiển thị, tự cuộn, có trạng thái "agent chưa vào phòng".
+- [x] Unit test transcript log; test use case với STT giả.
+
+Đã làm: STT theo từng track (S2 phương án b), Deepgram `nova-3 multi` với gợi ý `vi`, `en`. Đã kiểm tra bằng 2 trình duyệt, mic giả phát giọng tổng hợp: đúng tên khi nói đè, tắt mic và rời phòng đều đóng luồng STT. Chưa thử bằng giọng thật, chưa đo độ trễ.
 
 **Xong khi:** 2 người nói đè nhau vẫn đúng tên; người rời phòng không để lại luồng STT mở.
 
