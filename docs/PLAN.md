@@ -119,6 +119,8 @@ Một giờ họp nói liên tục có thể ra vài trăm câu, tức là gần
 - Dịch: model chính lỗi 429 hoặc 503 thì thử lại một lần rồi chuyển sang flash-lite còn lại.
 - Vượt 15 câu/phút: gộp các câu đang chờ vào một lần gọi.
 - Đếm số lần gọi trong ngày và báo trên UI khi sắp hết.
+- Model chính `gemini-3.1-flash-lite`, dự phòng `gemini-3.5-flash-lite`.
+- Phương án thay thế: Gemini Live Translate (xem spikes.md, S4). Giữ bộ dịch sau một interface; quyết định sau khi đo bằng giọng thật.
 - Họp thật sự dài thì cần trả phí.
 
 ### Tóm tắt
