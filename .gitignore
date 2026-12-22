@@ -1,0 +1,13 @@
+node_modules/
+dist/
+bin/
+obj/
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+# transcript, tóm tắt và file ghi âm thật không được đưa lên repo public
+out/
+recordings/
+*.wav
+*.log
