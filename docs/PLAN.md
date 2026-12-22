@@ -176,9 +176,11 @@ Spike:
 
 ### Giai đoạn 3: Dịch theo từng người
 
-- [ ] Bộ chọn ngôn ngữ ghi attribute `ai.translateTo`.
-- [ ] Use case dịch theo quy tắc ở mục 5, có hàng đợi và giới hạn tốc độ.
-- [ ] Unit test: không ai chọn thì 0 lần gọi; 3 người cùng chọn `en` thì 1 lần gọi mỗi câu.
+- [x] Bộ chọn ngôn ngữ ghi attribute `ai.translateTo`.
+- [x] Use case dịch theo quy tắc ở mục 5, có hàng đợi và giới hạn tốc độ.
+- [x] Unit test: không ai chọn thì 0 lần gọi; 3 người cùng chọn `en` thì 1 lần gọi mỗi câu.
+
+Đã kiểm tra bằng 2 trình duyệt, giọng tổng hợp: mỗi người thấy đúng bản của mình. Chưa làm: đếm số lần gọi trong ngày và báo sắp hết quota (mục 5). Một số lần gọi Gemini quá 6 giây hoặc trả 503, khi đó bản dịch tới chậm; đo ở giai đoạn 5.
 
 **Xong khi:** hai người chọn hai ngôn ngữ thấy đúng bản của mình.
 

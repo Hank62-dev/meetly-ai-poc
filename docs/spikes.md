@@ -32,6 +32,10 @@ pnpm record   # mở http://localhost:5180, đọc 30 câu
 pnpm stt      # đo WER và độ trễ, ghi ra out/stt.json
 ```
 
+### Thử nhanh bằng giọng thật (2026-12-22)
+
+Người dùng thử trực tiếp trong phòng họp, không có file thu âm và không có số đo: Deepgram `nova-3 multi` sai nhiều; Soniox (`stt-rt-v6` qua LiveKit Inference) đúng hết ở lần thử. Tạm chọn Soniox (`STT_PROVIDER=soniox`). WER và độ trễ vẫn cần đo bằng 30 câu.
+
 ## S2. Nghe nhiều người trên Node: chưa làm
 
 ## S4. Gemini Live Translate (2026-12-22)
