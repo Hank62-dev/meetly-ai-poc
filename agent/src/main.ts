@@ -116,5 +116,16 @@ function createTranslations(ctx: JobContext, report: (message: string, error?: u
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  cli.runApp(new ServerOptions({ agent: fileURLToPath(import.meta.url), agentName: AGENT_NAME }));
+  cli.runApp(new ServerOptions({
+    agent: fileURLToPath(import.meta.url),
+    // Bản deploy dùng tên riêng, nếu không LiveKit chia phòng ngẫu nhiên giữa nó và agent chạy local.
+    agentName: process.env.AGENT_NAME || AGENT_NAME,
+    // Render cấp cổng qua PORT; cổng này cũng là chỗ để ping.
+    ...(process.env.PORT ? { port: Number(process.env.PORT) } : {}),
+    // Máy free chỉ có 512 MB và một phần CPU: chuẩn bị sẵn đúng một tiến trình, không tự từ chối việc vì tải cao.
+    numIdleProcesses: 1,
+    loadThreshold: Infinity,
+    // Với 0,1 CPU, tiến trình cho một phòng cần lâu hơn 10 giây mặc định để khởi động.
+    initializeProcessTimeout: 120_000,
+  }));
 }
