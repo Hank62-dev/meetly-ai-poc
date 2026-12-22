@@ -25,7 +25,7 @@ builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.AddPolicy(TokenEndpoint.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
-        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        ClientAddress(http),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
 });
 
@@ -46,4 +46,12 @@ app.MapGet("/healthz", () => Results.Ok());
 
 app.Run();
 
-public partial class Program;
+public partial class Program
+{
+    // Sau proxy của Render, RemoteIpAddress là của proxy nên mọi người sẽ chung một hạn mức.
+    // Render đi qua Cloudflare, và Cloudflare luôn ghi đè header này nên khách không giả được.
+    private static string ClientAddress(HttpContext http) =>
+        http.Request.Headers["CF-Connecting-IP"].FirstOrDefault()
+        ?? http.Connection.RemoteIpAddress?.ToString()
+        ?? "unknown";
+}

@@ -138,6 +138,26 @@ public sealed class TokenEndpointTests
     }
 
     [Fact]
+    public async Task Counts_the_limit_per_visitor_behind_the_proxy()
+    {
+        var client = CreateClient();
+        Task<HttpResponseMessage> From(string ip)
+        {
+            var message = new HttpRequestMessage(HttpMethod.Post, "/api/token")
+            {
+                Content = JsonContent.Create(new { room = "hop-nhom", displayName = "An" }),
+            };
+            message.Headers.Add("CF-Connecting-IP", ip);
+            return client.SendAsync(message);
+        }
+        for (var i = 0; i < 20; i++)
+            await From("203.0.113.1");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await From("203.0.113.1")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await From("203.0.113.2")).StatusCode);
+    }
+
+    [Fact]
     public async Task Limits_how_fast_tokens_can_be_requested()
     {
         var client = CreateClient();
