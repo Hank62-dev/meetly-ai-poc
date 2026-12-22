@@ -196,10 +196,14 @@ Spike:
 
 ### Giai đoạn 5: Đo và kết luận
 
-- [ ] Log mỗi câu: thời điểm dứt lời, STT trả về, dịch xong, UI nhận.
-- [ ] Đếm số lần gọi, token, phút STT, phút agent.
+- [x] Log mỗi câu: thời điểm dứt lời, STT trả về, dịch xong, UI nhận.
+- [x] Đếm số lần gọi, token, phút STT, phút agent.
+Cách đọc số đo: khi phòng đóng, agent ghi `agent/out/*.json` và một dòng log `METRICS {...}` (xem bản cloud bằng `lk agent logs`). Độ trễ tính từ lúc dứt lời; các mốc `*Shown` gồm cả chiều trình duyệt báo về.
+
 - [ ] Chạy 4 kịch bản: nói đè, độ trễ, tắt dịch, im lặng và đóng phòng. Thêm: họp 30 phút 3 người, ngắt mạng rồi vào lại, agent khởi động lại giữa buổi.
 - [ ] Viết `docs/result.md`: số đo, chi phí mỗi giờ họp, kết luận làm hay không, việc cần khi tích hợp.
+
+Thêm sau kế hoạch: phụ đề mặc định tắt, mỗi người tự bật thì agent mới gửi lời họ tới STT (attribute `ai.captions`); chat chữ trong phòng (`lk.chat`, không dịch, không đưa vào tóm tắt).
 
 ## 7. Rủi ro
 

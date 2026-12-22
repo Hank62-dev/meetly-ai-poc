@@ -2,7 +2,7 @@
 
 PoC độc lập: phòng họp trực tuyến có AI agent tạo phụ đề trực tiếp, dịch Việt ↔ Anh theo lựa chọn của từng người và tóm tắt cuộc họp. Mục đích là kiểm tra tính khả thi trước khi tích hợp vào Meetly.
 
-**Trạng thái:** có phòng họp audio/video, phụ đề trực tiếp và dịch Việt ↔ Anh theo từng người (Giai đoạn 1–3), tóm tắt ý chính và việc cần làm (Giai đoạn 4). Phím tắt trong phòng: M mic, V camera, C phụ đề, T đổi tab; Giai đoạn 0 còn thiếu số đo STT. Xem [kế hoạch](docs/PLAN.md) và [kết quả đo](docs/spikes.md).
+**Trạng thái:** có phòng họp audio/video, phụ đề trực tiếp và dịch Việt ↔ Anh theo từng người (Giai đoạn 1–3), tóm tắt ý chính và việc cần làm (Giai đoạn 4). Phím tắt trong phòng: M mic, V camera, C bật phụ đề cho lời mình, B ẩn hiện bảng bên, T đổi tab. Phụ đề mặc định tắt, ai bật thì agent mới nghe người đó. Có chat trong phòng; Giai đoạn 0 còn thiếu số đo STT. Xem [kế hoạch](docs/PLAN.md) và [kết quả đo](docs/spikes.md).
 
 ```
 pnpm install
