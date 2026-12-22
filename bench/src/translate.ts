@@ -5,7 +5,7 @@ import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 type Sentence = { id: string; lang: 'vi' | 'en' | 'mixed'; text: string };
 
 const sentences: Sentence[] = JSON.parse(readFileSync(new URL('../sentences.json', import.meta.url), 'utf8'));
-const model = process.argv[2] ?? process.env.GEMINI_TRANSLATE_MODEL ?? 'gemini-3.5-flash-lite';
+const model = process.argv[2] ?? process.env.GEMINI_TRANSLATE_MODEL ?? 'gemini-3.1-flash-lite';
 const gapMs = 4500; // free tier: 15 request/phút
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
