@@ -1,17 +1,23 @@
 import { useNavigate } from 'react-router'
-import { JoinRoomForm } from '@/features/join-room'
+import { RoomEntry } from '@/features/join-room'
+import { AppHeader } from '@/widgets/app-header'
+import { CaptionDemo } from '@/widgets/home-demo'
 
 export function HomePage() {
   const navigate = useNavigate()
 
   return (
-    <main className="join-page">
-      <h1>Vào phòng họp</h1>
-      <p>Gửi cùng một tên phòng cho mọi người để gặp nhau.</p>
-      <JoinRoomForm
-        onJoin={(name, connection) => navigate(`/room/${name}`, { state: connection })}
-      />
-      <p className="notice">Bản thử nghiệm. Đừng trao đổi thông tin nhạy cảm trong phòng.</p>
-    </main>
+    <div className="page">
+      <AppHeader />
+      <main className="home">
+        <h1>
+          Mỗi người một thứ tiếng,<br />
+          cùng một <em>meeting</em>
+        </h1>
+        <p className="lead">Phụ đề trực tiếp và bản dịch Việt – Anh. Ai cũng tự chọn ngôn ngữ mình muốn đọc.</p>
+        <RoomEntry onEnter={(room) => navigate(`/room/${room}`)} />
+        <CaptionDemo />
+      </main>
+    </div>
   )
 }

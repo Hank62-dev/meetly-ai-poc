@@ -1,66 +1,83 @@
-import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react'
+import { LiveKitRoom, RoomAudioRenderer, useParticipants } from '@livekit/components-react'
+import { Users, X } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { JoinRoomForm, type Connection } from '@/features/join-room'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { InviteButton } from '@/features/invite'
+import { isRoomCode, Lobby, type Session } from '@/features/join-room'
 import { AiPanel } from '@/widgets/ai-panel'
-import { VideoStage } from '@/widgets/video-stage'
+import { AppHeader } from '@/widgets/app-header'
+import { ControlBar, VideoStage } from '@/widgets/video-stage'
+
+const DEVICE_ERROR = 'Không dùng được mic hoặc camera. Kiểm tra quyền của trình duyệt rồi bật lại.'
 
 export function RoomPage() {
   const { room = '' } = useParams()
-  const connection = useLocation().state as Connection | null
-  const navigate = useNavigate()
+  if (!isRoomCode(room)) return <Navigate to="/" replace />
+  return <Meeting key={room} room={room} />
+}
+
+function Meeting({ room }: { room: string }) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [captionsOpen, setCaptionsOpen] = useState(true)
   const [error, setError] = useState('')
-  const [copied, setCopied] = useState(false)
+  const navigate = useNavigate()
 
-  // Mở thẳng liên kết phòng: hỏi tên trước.
-  if (!connection) {
+  if (!session) {
     return (
-      <main className="join-page">
-        <h1>Vào phòng {room}</h1>
-        <JoinRoomForm
-          defaultRoom={room}
-          onJoin={(name, next) => navigate(`/room/${name}`, { state: next, replace: true })}
-        />
-        <p className="notice">Bản thử nghiệm. Lời nói trong phòng được gửi tới dịch vụ nhận dạng giọng nói để làm phụ đề. Đừng trao đổi thông tin nhạy cảm trong phòng.</p>
-      </main>
+      <div className="page">
+        <AppHeader />
+        <main>
+          <Lobby room={room} onJoin={setSession} />
+        </main>
+      </div>
     )
-  }
-
-  async function copyLink() {
-    await navigator.clipboard.writeText(window.location.href)
-    setCopied(true)
   }
 
   return (
     <LiveKitRoom
       className="room"
       data-lk-theme="default"
-      serverUrl={connection.url}
-      token={connection.token}
-      audio
-      video
+      serverUrl={session.url}
+      token={session.token}
+      audio={session.audio}
+      video={session.video}
       onDisconnected={() => navigate('/', { replace: true })}
-      onError={(e) => setError(`Lỗi kết nối: ${e.message}`)}
-      onMediaDeviceFailure={() => setError('Không dùng được mic hoặc camera. Kiểm tra quyền của trình duyệt.')}
+      // Lỗi mic, camera là DOMException; còn lại là lỗi kết nối.
+      onError={(e) => setError(e instanceof DOMException ? DEVICE_ERROR : `Lỗi kết nối: ${e.message}`)}
+      onMediaDeviceFailure={() => setError(DEVICE_ERROR)}
     >
-      <header className="room-header">
-        <h1>{room}</h1>
-        <button type="button" onClick={copyLink}>
-          {copied ? 'Đã sao chép' : 'Sao chép liên kết'}
-        </button>
-      </header>
+      <AppHeader>
+        <PeopleCount />
+        <InviteButton room={room} />
+      </AppHeader>
       {error && (
         <p role="alert" className="room-error">
-          {error} <Link to="/">Về trang đầu</Link>
+          <span>{error}</span>
+          <Link to="/">Về trang đầu</Link>
+          <button type="button" onClick={() => setError('')} aria-label="Đóng thông báo">
+            <X aria-hidden="true" />
+          </button>
         </p>
       )}
       <div className="room-body">
         <div className="room-main">
           <VideoStage />
+          <ControlBar captionsOpen={captionsOpen} onToggleCaptions={() => setCaptionsOpen((open) => !open)} />
         </div>
-        <AiPanel />
+        <AiPanel open={captionsOpen} onClose={() => setCaptionsOpen(false)} />
       </div>
       <RoomAudioRenderer />
     </LiveKitRoom>
+  )
+}
+
+function PeopleCount() {
+  const count = useParticipants().filter((p) => !p.isAgent).length
+  return (
+    <span className="people" title="Số người trong phòng">
+      <Users aria-hidden="true" />
+      {count}
+      <span className="sr-only"> người trong phòng</span>
+    </span>
   )
 }
