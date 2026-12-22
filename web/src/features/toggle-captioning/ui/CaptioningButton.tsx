@@ -1,7 +1,7 @@
 import { useLocalParticipant, useParticipantAttribute, useRemoteParticipants } from '@livekit/components-react'
 import { CAPTIONS_ATTRIBUTE } from '@poc/protocol'
 import { Captions, CaptionsOff } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useShortcut } from '@/shared/lib/useShortcut'
 
 /** Bật thì lời của mình mới được trợ lý ghi thành phụ đề. Mỗi lần vào phòng đều bắt đầu ở trạng thái tắt. */
@@ -19,6 +19,11 @@ export function CaptioningButton() {
     setPending(false)
   }
   useShortcut('c', () => void toggle())
+
+  // Trợ lý rời phòng thì tắt luôn: mời lại không được tự ghi lời ai khi họ chưa bấm.
+  useEffect(() => {
+    if (!assistant && on) void localParticipant.setAttributes({ [CAPTIONS_ATTRIBUTE]: 'off' }).catch(() => {})
+  }, [assistant, on, localParticipant])
 
   const Icon = on ? Captions : CaptionsOff
   return (
