@@ -1,11 +1,12 @@
 import { createLocalVideoTrack, Room, type LocalVideoTrack } from 'livekit-client'
 import { Mic, MicOff, Video, VideoOff } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { titleOf } from '@/entities/meeting'
+import { hostKeyOf } from '@/entities/room'
 import { IS_DEPLOYED } from '@/shared/config/api'
 import { recall, remember } from '@/shared/lib/storage'
 import { requestToken, wakeApi } from '../api/requestToken'
 import { MAX_NAME_LENGTH, type Session } from '../model/connection'
-import { hostKeyOf } from '../model/host'
 import { MicLevel } from './MicLevel'
 
 export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Session) => void }) {
@@ -63,7 +64,7 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
         </div>
       </div>
       <form className="card lobby-form" onSubmit={submit}>
-        <h1>Sẵn sàng vào họp?</h1>
+        <h1>{titleOf(room) || 'Sẵn sàng vào họp?'}</h1>
         <p className="muted">
           Phòng <strong className="room-code">{room}</strong>
           {hostKeyOf(room) && '. Bạn là chủ tọa, trợ lý chỉ vào khi bạn mời.'}

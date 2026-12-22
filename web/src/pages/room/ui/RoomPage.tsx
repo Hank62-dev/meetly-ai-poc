@@ -2,8 +2,10 @@ import { LiveKitRoom, RoomAudioRenderer, useParticipants, useRoomContext } from 
 import { Users, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { RaisedHands } from '@/features/raise-hand'
+import { hostKeyOf } from '@/entities/room'
 import { InviteButton } from '@/features/invite'
-import { hostKeyOf, isRoomCode, Lobby, type Session } from '@/features/join-room'
+import { isRoomCode, Lobby, type Session } from '@/features/join-room'
 import { AiPanel } from '@/widgets/ai-panel'
 import { AppHeader } from '@/widgets/app-header'
 import { ControlBar, VideoStage } from '@/widgets/video-stage'
@@ -57,9 +59,11 @@ function Meeting({ room }: { room: string }) {
       onDisconnected={() => navigate('/', { replace: true })}
       // Lỗi mic, camera là DOMException; còn lại là lỗi kết nối.
       onError={(e) => setError(e instanceof DOMException ? DEVICE_ERROR : `Lỗi kết nối: ${e.message}`)}
-      onMediaDeviceFailure={() => setError(DEVICE_ERROR)}
+      // Chia sẻ màn hình bị từ chối thì không có kind, không phải lỗi mic hay camera.
+      onMediaDeviceFailure={(_, kind) => kind && setError(DEVICE_ERROR)}
     >
       <AppHeader>
+        <RaisedHands />
         <PeopleCount />
         <InviteButton room={room} />
       </AppHeader>

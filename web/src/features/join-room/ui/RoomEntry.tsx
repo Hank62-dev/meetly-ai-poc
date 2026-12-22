@@ -1,11 +1,10 @@
 import { ArrowRight, Video } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
-import { createRoom } from '../api/createRoom'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { createRoom, keepHostKey } from '@/entities/room'
 import { wakeApi } from '../api/requestToken'
 import { isRoomCode, roomFromInput } from '../model/connection'
-import { keepHostKey } from '../model/host'
 
-export function RoomEntry({ onEnter }: { onEnter: (room: string) => void }) {
+export function RoomEntry({ onEnter, extra }: { onEnter: (room: string) => void; extra?: ReactNode }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [creating, setCreating] = useState(false)
@@ -37,8 +36,9 @@ export function RoomEntry({ onEnter }: { onEnter: (room: string) => void }) {
       <div className="entry-actions">
         <button type="button" className="btn btn-primary btn-lg" onClick={() => void create()} disabled={creating}>
           <Video aria-hidden="true" />
-          {creating ? 'Đang tạo phòng…' : 'Tạo phòng mới'}
+          {creating ? 'Đang tạo phòng…' : 'Họp ngay'}
         </button>
+        {extra}
         <form className="code-field" onSubmit={submit}>
           <input
             value={code}
