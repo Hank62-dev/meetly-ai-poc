@@ -1,0 +1,152 @@
+[
+  {
+    "id": "vi-01",
+    "lang": "vi",
+    "text": "Chào mọi người, hôm nay chúng ta chốt phần kiến trúc cho dự án nhé."
+  },
+  {
+    "id": "vi-02",
+    "lang": "vi",
+    "text": "Tuần này mình đã làm xong màn hình đăng nhập."
+  },
+  {
+    "id": "vi-03",
+    "lang": "vi",
+    "text": "Phần thanh toán còn một lỗi chưa sửa được."
+  },
+  {
+    "id": "vi-04",
+    "lang": "vi",
+    "text": "Bạn có thể gửi lại tài liệu thiết kế cho mình không?"
+  },
+  {
+    "id": "vi-05",
+    "lang": "vi",
+    "text": "Hạn nộp bản thử nghiệm là thứ sáu tuần sau."
+  },
+  {
+    "id": "vi-06",
+    "lang": "vi",
+    "text": "Mình nghĩ nên họp lại vào chiều thứ ba lúc ba giờ."
+  },
+  {
+    "id": "vi-07",
+    "lang": "vi",
+    "text": "Chi phí máy chủ tháng trước tăng gần gấp đôi."
+  },
+  {
+    "id": "vi-08",
+    "lang": "vi",
+    "text": "Ai sẽ chịu trách nhiệm viết tài liệu hướng dẫn?"
+  },
+  {
+    "id": "vi-09",
+    "lang": "vi",
+    "text": "Khách hàng muốn thêm tính năng xuất báo cáo ra file Excel."
+  },
+  {
+    "id": "vi-10",
+    "lang": "vi",
+    "text": "Được rồi, mình chốt phương án thứ hai."
+  },
+  {
+    "id": "en-01",
+    "lang": "en",
+    "text": "Good morning everyone, let us start with the status updates."
+  },
+  {
+    "id": "en-02",
+    "lang": "en",
+    "text": "I finished the login screen yesterday afternoon."
+  },
+  {
+    "id": "en-03",
+    "lang": "en",
+    "text": "We still have a bug in the payment flow."
+  },
+  {
+    "id": "en-04",
+    "lang": "en",
+    "text": "Can you share the design document after this meeting?"
+  },
+  {
+    "id": "en-05",
+    "lang": "en",
+    "text": "The deadline for the prototype is next Friday."
+  },
+  {
+    "id": "en-06",
+    "lang": "en",
+    "text": "I suggest we meet again on Tuesday at three."
+  },
+  {
+    "id": "en-07",
+    "lang": "en",
+    "text": "Our server costs almost doubled last month."
+  },
+  {
+    "id": "en-08",
+    "lang": "en",
+    "text": "Who is going to write the user guide?"
+  },
+  {
+    "id": "en-09",
+    "lang": "en",
+    "text": "The customer asked for an export to spreadsheet feature."
+  },
+  {
+    "id": "en-10",
+    "lang": "en",
+    "text": "All right, let us go with the second option."
+  },
+  {
+    "id": "mixed-01",
+    "lang": "mixed",
+    "text": "Mình vừa deploy bản mới lên server staging rồi."
+  },
+  {
+    "id": "mixed-02",
+    "lang": "mixed",
+    "text": "Cái API này đang bị timeout khi load nhiều data."
+  },
+  {
+    "id": "mixed-03",
+    "lang": "mixed",
+    "text": "Bạn review giúp mình cái pull request trước standup nhé."
+  },
+  {
+    "id": "mixed-04",
+    "lang": "mixed",
+    "text": "Sprint này mình ưu tiên fix bug hơn là thêm feature."
+  },
+  {
+    "id": "mixed-05",
+    "lang": "mixed",
+    "text": "Database query chậm quá, chắc phải thêm index."
+  },
+  {
+    "id": "mixed-06",
+    "lang": "mixed",
+    "text": "Meeting hôm nay mình chỉ cần chốt timeline thôi."
+  },
+  {
+    "id": "mixed-07",
+    "lang": "mixed",
+    "text": "Frontend đã xong, còn backend đang chờ test."
+  },
+  {
+    "id": "mixed-08",
+    "lang": "mixed",
+    "text": "Nếu CI fail thì đừng merge vào main nha."
+  },
+  {
+    "id": "mixed-09",
+    "lang": "mixed",
+    "text": "Mình sẽ update lại dashboard cho client vào tối nay."
+  },
+  {
+    "id": "mixed-10",
+    "lang": "mixed",
+    "text": "Latency của cái realtime transcript hiện tại hơi cao."
+  }
+]

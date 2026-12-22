@@ -1,0 +1,5 @@
+packages:
+  - bench
+allowBuilds:
+  '@livekit/local-inference': false
+  protobufjs: false

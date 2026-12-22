@@ -1,0 +1,23 @@
+{
+  "name": "bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "translate": "node --env-file=../.env src/translate.ts",
+    "stt": "node --env-file=../.env src/stt.ts",
+    "record": "node src/record-server.ts",
+    "test": "node --test src/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@livekit/agents": "1.12.1",
+    "@livekit/agents-plugin-deepgram": "1.12.1",
+    "@livekit/agents-plugin-soniox": "1.12.1",
+    "@livekit/rtc-node": "1.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
