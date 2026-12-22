@@ -1,0 +1,91 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace Poc.Api.Tests;
+
+public sealed class TokenEndpointTests
+{
+    private static HttpClient CreateClient()
+    {
+        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        {
+            b.UseEnvironment("Testing"); // không đọc .env thật
+            b.UseSetting("LIVEKIT_URL", "wss://test.livekit.cloud");
+            b.UseSetting("LIVEKIT_API_KEY", "APItest");
+            b.UseSetting("LIVEKIT_API_SECRET", "test-secret-that-is-at-least-32-bytes-long");
+        });
+        return factory.CreateClient();
+    }
+
+    private static Task<HttpResponseMessage> Request(HttpClient client, string? room, string? displayName) =>
+        client.PostAsJsonAsync("/api/token", new { room, displayName });
+
+    private static JsonElement Claims(string jwt)
+    {
+        var part = jwt.Split('.')[1].Replace('-', '+').Replace('_', '/');
+        part = part.PadRight(part.Length + (4 - part.Length % 4) % 4, '=');
+        return JsonDocument.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(part))).RootElement;
+    }
+
+    [Fact]
+    public async Task Issues_a_one_hour_token_limited_to_the_requested_room()
+    {
+        var response = await Request(CreateClient(), "hop-nhom", "  Hằng Nguyễn  ");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("wss://test.livekit.cloud", body.GetProperty("url").GetString());
+
+        var claims = Claims(body.GetProperty("token").GetString()!);
+        Assert.Equal("Hằng Nguyễn", claims.GetProperty("name").GetString());
+        Assert.Equal(body.GetProperty("identity").GetString(), claims.GetProperty("sub").GetString());
+        var video = claims.GetProperty("video");
+        Assert.Equal("hop-nhom", video.GetProperty("room").GetString());
+        Assert.True(video.GetProperty("roomJoin").GetBoolean());
+        Assert.True(video.GetProperty("canUpdateOwnMetadata").GetBoolean());
+        Assert.False(video.TryGetProperty("roomAdmin", out var admin) && admin.GetBoolean());
+        var lifetime = claims.GetProperty("exp").GetInt64() - DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        Assert.InRange(lifetime, 3500, 3600);
+    }
+
+    [Fact]
+    public async Task Gives_two_people_with_the_same_name_different_identities()
+    {
+        var client = CreateClient();
+        var first = await (await Request(client, "hop-nhom", "An")).Content.ReadFromJsonAsync<JsonElement>();
+        var second = await (await Request(client, "hop-nhom", "An")).Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.NotEqual(first.GetProperty("identity").GetString(), second.GetProperty("identity").GetString());
+    }
+
+    [Theory]
+    [InlineData(null, "An", "room")]
+    [InlineData("ab", "An", "room")]
+    [InlineData("Phong Hop", "An", "room")]
+    [InlineData("hop-nhom\n", "An", "room")]
+    [InlineData("hop-nhom", null, "displayName")]
+    [InlineData("hop-nhom", "   ", "displayName")]
+    [InlineData("hop-nhom", "01234567890123456789012345678901234567890", "displayName")]
+    public async Task Rejects_invalid_input_with_problem_details(string? room, string? displayName, string field)
+    {
+        var response = await Request(CreateClient(), room, displayName);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(body.GetProperty("errors").TryGetProperty(field, out _));
+    }
+
+    [Fact]
+    public async Task Limits_how_fast_tokens_can_be_requested()
+    {
+        var client = CreateClient();
+        for (var i = 0; i < 10; i++)
+            Assert.Equal(HttpStatusCode.OK, (await Request(client, "hop-nhom", "An")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Request(client, "hop-nhom", "An")).StatusCode);
+    }
+}
