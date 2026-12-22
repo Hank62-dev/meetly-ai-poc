@@ -14,6 +14,7 @@ import {
 import {
   ACK_TOPIC,
   AGENT_NAME,
+  CAPTIONS_ATTRIBUTE,
   parseAck,
   STT_STATUS_ATTRIBUTE,
   SUMMARIZE_RPC,
@@ -87,6 +88,8 @@ export default defineAgent({
       if (!track || !sid || publication.muted) return;
       if (track.kind !== TrackKind.KIND_AUDIO || publication.source !== TrackSource.SOURCE_MICROPHONE) return;
       if (participant.kind === ParticipantKind.AGENT) return;
+      // Chỉ nghe người tự bật phụ đề.
+      if (participant.attributes[CAPTIONS_ATTRIBUTE] !== 'on') return;
       const speaker = { identity: participant.identity, name: participant.name || participant.identity };
       captioner.start(sid, speaker, () => openTrackAudio(track));
     };
@@ -101,6 +104,13 @@ export default defineAgent({
       .on(RoomEvent.TrackUnpublished, (publication) => ignore(publication))
       .on(RoomEvent.TrackMuted, (publication) => ignore(publication))
       .on(RoomEvent.TrackUnmuted, (publication, participant) => listen(publication, participant))
+      .on(RoomEvent.ParticipantAttributesChanged, (changed, participant) => {
+        if (!(CAPTIONS_ATTRIBUTE in changed)) return;
+        for (const publication of participant.trackPublications.values()) {
+          if (participant.attributes[CAPTIONS_ATTRIBUTE] === 'on') listen(publication, participant);
+          else ignore(publication);
+        }
+      })
       .on(RoomEvent.ParticipantDisconnected, (participant) => {
         for (const publication of participant.trackPublications.values()) ignore(publication);
       });
@@ -147,6 +157,7 @@ function createSummaries(ctx: JobContext, metrics: MeetingMetrics, report: (mess
     // Phải xong trước khi agent bị tắt (60 giây).
     final: createGeminiSummarizer(ai, [GEMINI_SUMMARY_MODEL || 'gemini-3.8-flash', lite[0]!], 20_000, onCall),
     publish: async (summary) => {
+      if (!ctx.room.isConnected) return; // bản cuối: phòng đã đóng, chỉ còn ghi ra
       await ctx.room.localParticipant?.sendText(JSON.stringify(summary), { topic: SUMMARY_TOPIC });
     },
     log: report,
