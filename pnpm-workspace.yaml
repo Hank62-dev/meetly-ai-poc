@@ -1,5 +1,7 @@
 packages:
+  - agent
   - bench
+  - protocol
   - web
 allowBuilds:
   '@livekit/local-inference': false
