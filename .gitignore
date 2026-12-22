@@ -14,3 +14,6 @@ recordings/
 .vercel
 # cấu hình agent LiveKit Cloud của từng người
 livekit.toml
+
+# Chép từ node_modules lúc chạy/build
+web/public/mediapipe/wasm/
