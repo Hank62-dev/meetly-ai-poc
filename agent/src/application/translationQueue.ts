@@ -74,7 +74,9 @@ export class TranslationQueue {
   private async translate(batch: Item[], target: TargetLanguage): Promise<void> {
     const { primary, fallback } = this.deps;
     let result: string[] | null = null;
-    for (const translator of [primary, primary, fallback]) {
+    for (const [attempt, translator] of [primary, primary, fallback].entries()) {
+      // Lần thử lại cũng ăn vào hạn mức; lượt đầu đã được tính lúc lấy câu ra.
+      if (attempt > 0) this.calls.push(this.now());
       try {
         const reply = await translator(batch.map((i) => i.text), target);
         if (reply.length !== batch.length) throw new Error(`Nhận ${reply.length}/${batch.length} câu`);

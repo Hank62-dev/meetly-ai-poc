@@ -80,6 +80,24 @@ test('retries the main model once, then uses the fallback', async () => {
   assert.equal(sent[0]!.translation.text, 'en:chào mọi người');
 });
 
+test('counts retries against the per-minute limit', async () => {
+  let failures = 2;
+  const { queue, calls, advance } = setup({
+    maxCallsPerMinute: 3,
+    maxAgeMs: 120_000,
+    primary: async (texts) => { if (failures-- > 0) throw new Error('503'); return texts; },
+  });
+  queue.submit(line('a'));
+  await tick();
+  assert.equal(calls.length, 3);
+  queue.submit(line('b', 'câu thứ hai'));
+  await tick();
+  assert.equal(calls.length, 3);
+  advance(60_001);
+  await tick();
+  assert.equal(calls.length, 4);
+});
+
 test('tells the viewer when every model fails', async () => {
   const fail: Translator = async () => { throw new Error('429'); };
   const { queue, sent } = setup({ primary: fail, fallback: fail });
