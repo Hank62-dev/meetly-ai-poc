@@ -55,13 +55,11 @@ public sealed class TokenEndpointTests
     }
 
     [Fact]
-    public async Task Asks_LiveKit_to_dispatch_only_this_projects_agent()
+    public async Task Does_not_bring_the_agent_in_by_itself()
     {
         var body = await (await Request(CreateClient(), "hop-nhom", "An")).Content.ReadFromJsonAsync<JsonElement>();
 
-        var agents = Claims(body.GetProperty("token").GetString()!).GetProperty("roomConfig").GetProperty("agents");
-        var agent = Assert.Single(agents.EnumerateArray());
-        Assert.Equal("meetly-poc", agent.GetProperty("agentName").GetString());
+        Assert.False(Claims(body.GetProperty("token").GetString()!).TryGetProperty("roomConfig", out _));
     }
 
     [Theory]
@@ -143,7 +141,7 @@ public sealed class TokenEndpointTests
     public async Task Limits_how_fast_tokens_can_be_requested()
     {
         var client = CreateClient();
-        for (var i = 0; i < 10; i++)
+        for (var i = 0; i < 20; i++)
             Assert.Equal(HttpStatusCode.OK, (await Request(client, "hop-nhom", "An")).StatusCode);
 
         Assert.Equal(HttpStatusCode.TooManyRequests, (await Request(client, "hop-nhom", "An")).StatusCode);
