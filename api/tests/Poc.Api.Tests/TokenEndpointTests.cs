@@ -9,7 +9,7 @@ namespace Poc.Api.Tests;
 
 public sealed class TokenEndpointTests
 {
-    private static HttpClient CreateClient()
+    private static HttpClient CreateClient(params (string Key, string Value)[] settings)
     {
         var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
@@ -17,6 +17,8 @@ public sealed class TokenEndpointTests
             b.UseSetting("LIVEKIT_URL", "wss://test.livekit.cloud");
             b.UseSetting("LIVEKIT_API_KEY", "APItest");
             b.UseSetting("LIVEKIT_API_SECRET", "test-secret-that-is-at-least-32-bytes-long");
+            foreach (var (key, value) in settings)
+                b.UseSetting(key, value);
         });
         return factory.CreateClient();
     }
@@ -60,6 +62,54 @@ public sealed class TokenEndpointTests
         var agents = Claims(body.GetProperty("token").GetString()!).GetProperty("roomConfig").GetProperty("agents");
         var agent = Assert.Single(agents.EnumerateArray());
         Assert.Equal("meetly-poc", agent.GetProperty("agentName").GetString());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("sai-ma")]
+    public async Task Refuses_a_token_without_the_right_access_code(string? accessCode)
+    {
+        var client = CreateClient(("ACCESS_CODE", "ma-dung"));
+
+        var response = await client.PostAsJsonAsync("/api/token", new { room = "hop-nhom", displayName = "An", accessCode });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Issues_a_token_with_the_right_access_code()
+    {
+        var client = CreateClient(("ACCESS_CODE", "ma-dung"));
+
+        var response = await client.PostAsJsonAsync(
+            "/api/token", new { room = "hop-nhom", displayName = "An", accessCode = "ma-dung" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Refuses_to_start_in_production_without_an_access_code()
+    {
+        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        {
+            b.UseEnvironment("Production");
+            b.UseSetting("LIVEKIT_URL", "wss://test.livekit.cloud");
+            b.UseSetting("LIVEKIT_API_KEY", "APItest");
+            b.UseSetting("LIVEKIT_API_SECRET", "test-secret-that-is-at-least-32-bytes-long");
+        });
+
+        var error = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+
+        Assert.Contains("ACCESS_CODE", error.ToString());
+    }
+
+    [Fact]
+    public async Task Answers_health_checks()
+    {
+        var response = await CreateClient().GetAsync("/healthz");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]

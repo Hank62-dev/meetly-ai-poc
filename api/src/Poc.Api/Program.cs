@@ -16,7 +16,7 @@ builder.Services.AddSingleton(sp => LiveKitOptions.From(sp.GetRequiredService<IC
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(builder.Configuration["WEB_ORIGIN"] ?? "http://localhost:5173")
-    .WithMethods("POST")
+    .WithMethods("GET", "POST")
     .WithHeaders("content-type")));
 builder.Services.AddRateLimiter(o =>
 {
@@ -28,12 +28,16 @@ builder.Services.AddRateLimiter(o =>
 
 var app = builder.Build();
 app.Services.GetRequiredService<LiveKitOptions>();
+// Ra internet mà không có mã thì ai cũng dùng ké được quota.
+if (app.Environment.IsProduction() && string.IsNullOrEmpty(app.Configuration["ACCESS_CODE"]))
+    throw new InvalidOperationException("Thiếu cấu hình ACCESS_CODE.");
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors();
 app.UseRateLimiter();
 app.MapTokenEndpoint();
+app.MapGet("/healthz", () => Results.Ok());
 
 app.Run();
 
