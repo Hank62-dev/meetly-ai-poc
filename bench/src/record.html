@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thu âm câu mẫu</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+  #text { font-size: 28px; min-height: 130px; }
+  button, input { font: inherit; padding: 8px 16px; }
+</style>
+<h1>Thu âm câu mẫu</h1>
+<p>Tên người đọc (chữ thường, không dấu): <input id="speaker" value="nguoi-1"></p>
+<p id="progress"></p>
+<p id="text"></p>
+<p>
+  <button id="prev">← Câu trước</button>
+  <button id="rec">Bắt đầu thu (Space)</button>
+  <button id="next">Câu sau →</button>
+</p>
+<p id="status" role="status"></p>
+<audio id="play" controls></audio>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const sentences = await (await fetch('/sentences')).json();
+  let index = 0, recorder = null, done = new Set();
+
+  const show = () => {
+    const s = sentences[index];
+    $('text').textContent = s.text;
+    $('progress').textContent = `Câu ${index + 1}/${sentences.length} (${s.id}) · đã thu ${done.size}` + (done.has(s.id) ? ' · câu này đã có' : '');
+  };
+  const refresh = async () => {
+    const res = await fetch('/done?speaker=' + encodeURIComponent($('speaker').value));
+    done = new Set(res.ok ? await res.json() : []);
+    index = Math.max(0, sentences.findIndex((s) => !done.has(s.id)));
+    show();
+  };
+
+  async function toWav(blob) {
+    const ctx = new AudioContext({ sampleRate: 16000 });
+    const data = (await ctx.decodeAudioData(await blob.arrayBuffer())).getChannelData(0);
+    await ctx.close();
+    const view = new DataView(new ArrayBuffer(44 + data.length * 2));
+    const str = (at, v) => [...v].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); view.setUint32(4, 36 + data.length * 2, true); str(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, 16000, true); view.setUint32(28, 32000, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    str(36, 'data'); view.setUint32(40, data.length * 2, true);
+    data.forEach((x, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+    return new Blob([view], { type: 'audio/wav' });
+  }
+
+  async function toggle() {
+    if (recorder) return recorder.stop();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [], id = sentences[index].id;
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop());
+      recorder = null;
+      $('rec').textContent = 'Bắt đầu thu (Space)';
+      const wav = await toWav(new Blob(chunks));
+      $('play').src = URL.createObjectURL(wav);
+      const url = `/upload?speaker=${encodeURIComponent($('speaker').value)}&id=${id}`;
+      const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: wav });
+      $('status').textContent = res.ok ? `Đã lưu ${id}` : 'Không lưu được. Kiểm tra tên người đọc.';
+      if (res.ok) { done.add(id); show(); }
+    };
+    recorder.start();
+    $('rec').textContent = 'Dừng (Space)';
+    $('status').textContent = 'Đang thu...';
+  }
+
+  const move = (step) => { if (!recorder) { index = (index + step + sentences.length) % sentences.length; show(); } };
+  $('rec').onclick = toggle;
+  $('prev').onclick = () => move(-1);
+  $('next').onclick = () => move(1);
+  $('speaker').onchange = refresh;
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); document.activeElement.blur(); toggle(); }
+  });
+  refresh();
+</script>
