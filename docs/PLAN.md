@@ -106,10 +106,26 @@ Kiểu dữ liệu khai báo một chỗ, validate bằng Zod ở cả hai đầ
 - Bị rate limit: thử lại có backoff; quá hạn thì bỏ bản dịch và báo trên UI, không chặn phụ đề gốc.
 - Câu nói là dữ liệu, không phải lệnh: tách khỏi system prompt và yêu cầu output JSON theo schema.
 
+### Quota Gemini free tier (xem trong AI Studio ngày 2026-12-22)
+
+| Model | RPM | TPM | RPD |
+|---|---|---|---|
+| gemini-3.5-flash-lite | 15 | 250K | 500 |
+| gemini-3.1-flash-lite | 15 | 250K | 500 |
+| gemini-3.8-flash | 5 | 250K | 20 |
+
+Một giờ họp nói liên tục có thể ra vài trăm câu, tức là gần hoặc vượt 500 lần dịch một ngày và 15 lần một phút. Vì vậy:
+
+- Dịch: model chính lỗi 429 hoặc 503 thì thử lại một lần rồi chuyển sang flash-lite còn lại.
+- Vượt 15 câu/phút: gộp các câu đang chờ vào một lần gọi.
+- Đếm số lần gọi trong ngày và báo trên UI khi sắp hết.
+- Họp thật sự dài thì cần trả phí.
+
 ### Tóm tắt
 
 - Định kỳ mỗi 3 phút nếu có ít nhất 8 câu mới, hoặc khi có người bấm nút.
 - Đầu vào là tóm tắt trước cộng các câu mới.
+- Bản định kỳ dùng flash-lite. Bản cuối dùng gemini-3.8-flash vì chỉ có 20 lần một ngày.
 - Không chạy hai lần tóm tắt cùng lúc.
 - Khi phòng đóng, không còn ai nhận dữ liệu: agent ghi bản cuối ra `agent/out/` (đã gitignore).
 
@@ -178,7 +194,7 @@ Spike:
 | Rủi ro | Xử lý |
 |---|---|
 | STT kém với câu trộn | Đo ở S1, giữ STT sau một interface để đổi được |
-| Quota Gemini free quá thấp | Xem ở giai đoạn 0; gộp câu, hoặc chuyển sang trả phí |
+| Quota Gemini free thấp, model trả 503 khi quá tải | Gộp câu, thử lại, model dự phòng; xem mục 5 |
 | Tiếng loa lọt vào mic người khác làm sai người nói | Bật echo cancellation, đeo tai nghe khi đo |
 | Cách nhiều `AgentSession` không chạy ổn trên Node | Dùng STT theo track (S2 phương án b) |
 | Lộ key trên repo public | `.env` đã gitignore; key chỉ nằm ở api và agent, không vào web |
