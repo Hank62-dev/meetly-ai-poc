@@ -1,13 +1,29 @@
 import { ArrowRight, Video } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
+import { createRoom } from '../api/createRoom'
 import { wakeApi } from '../api/requestToken'
-import { isRoomCode, newRoomCode, roomFromInput } from '../model/connection'
+import { isRoomCode, roomFromInput } from '../model/connection'
+import { keepHostKey } from '../model/host'
 
 export function RoomEntry({ onEnter }: { onEnter: (room: string) => void }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
+  const [creating, setCreating] = useState(false)
 
   useEffect(wakeApi, [])
+
+  async function create() {
+    setError('')
+    setCreating(true)
+    try {
+      const { room, hostKey } = await createRoom()
+      keepHostKey(room, hostKey)
+      onEnter(room)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Chưa tạo được phòng.')
+      setCreating(false)
+    }
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -19,9 +35,9 @@ export function RoomEntry({ onEnter }: { onEnter: (room: string) => void }) {
   return (
     <div className="entry">
       <div className="entry-actions">
-        <button type="button" className="btn btn-primary btn-lg" onClick={() => onEnter(newRoomCode())}>
+        <button type="button" className="btn btn-primary btn-lg" onClick={() => void create()} disabled={creating}>
           <Video aria-hidden="true" />
-          Tạo phòng mới
+          {creating ? 'Đang tạo phòng…' : 'Tạo phòng mới'}
         </button>
         <form className="code-field" onSubmit={submit}>
           <input

@@ -5,6 +5,7 @@ import { IS_DEPLOYED } from '@/shared/config/api'
 import { recall, remember } from '@/shared/lib/storage'
 import { requestToken, wakeApi } from '../api/requestToken'
 import { MAX_NAME_LENGTH, type Session } from '../model/connection'
+import { hostKeyOf } from '../model/host'
 
 export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Session) => void }) {
   const [name, setName] = useState(() => recall('name'))
@@ -26,7 +27,7 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
       remember('code', code)
       remember('mic', audio ? 'on' : 'off')
       remember('camera', video ? 'on' : 'off')
-      onJoin({ ...connection, audio, video })
+      onJoin({ ...connection, audio, video, accessCode: code })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không vào được phòng.')
       setJoining(false)
@@ -44,7 +45,10 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
       </div>
       <form className="card lobby-form" onSubmit={submit}>
         <h1>Sẵn sàng vào họp?</h1>
-        <p className="muted">Phòng <strong className="room-code">{room}</strong></p>
+        <p className="muted">
+          Phòng <strong className="room-code">{room}</strong>
+          {hostKeyOf(room) && '. Bạn là chủ tọa, trợ lý chỉ vào khi bạn mời.'}
+        </p>
         <label>
           Tên của bạn
           <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={MAX_NAME_LENGTH} autoComplete="name" />

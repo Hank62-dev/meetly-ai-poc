@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SummaryView, useSummary } from '@/entities/summary'
 import { TranscriptLine, translationKey, useTranscriptLog, useTranslations } from '@/entities/transcript'
 import { ChatView } from '@/features/chat'
+import { AssistantControl, type AssistantAccess } from '@/features/toggle-assistant'
 import { LanguagePicker, type LanguageChoice } from '@/features/choose-language'
 import { DownloadTranscript } from '@/features/export-transcript'
 import { SummarizeButton } from '@/features/request-summary'
@@ -15,9 +16,9 @@ import { recall, remember } from '@/shared/lib/storage'
 const TABS = [{ id: 'captions', label: 'Phụ đề' }, { id: 'summary', label: 'Tóm tắt' }, { id: 'chat', label: 'Chat' }] as const
 
 /** Luôn được gắn kể cả khi ẩn, để không mất phụ đề trong lúc đóng khung. */
-type Props = { open: boolean; onClose: () => void; onUnread: (unread: boolean) => void }
+type Props = { open: boolean; onClose: () => void; onUnread: (unread: boolean) => void; access: AssistantAccess }
 
-export function AiPanel({ open, onClose, onUnread }: Props) {
+export function AiPanel({ open, onClose, onUnread, access }: Props) {
   const log = useTranscriptLog()
   const summary = useSummary()
   const { chatMessages, send } = useChat()
@@ -60,7 +61,7 @@ export function AiPanel({ open, onClose, onUnread }: Props) {
             ))}
           </div>
           <p className={agent ? 'live-dot' : 'live-dot waiting'} role="status">
-            {agent ? 'Trợ lý đã vào phòng' : 'Đang mời trợ lý vào phòng…'}
+            {agent ? 'Trợ lý đã vào phòng' : 'Chưa có trợ lý'}
           </p>
         </div>
         <DownloadTranscript lines={log} translationOf={(line) => translationOf(line)?.text} summary={summary} />
@@ -68,6 +69,7 @@ export function AiPanel({ open, onClose, onUnread }: Props) {
           <X aria-hidden="true" />
         </button>
       </header>
+      {tab !== 'chat' && <AssistantControl {...access} present={Boolean(agent)} />}
       {tab === 'chat' ? (
         <ChatView messages={chatMessages} send={send} />
       ) : tab === 'summary' ? (
@@ -75,7 +77,7 @@ export function AiPanel({ open, onClose, onUnread }: Props) {
           {summary ? <SummaryView summary={summary} /> : (
             <div className="panel-empty">
               <Sparkles aria-hidden="true" />
-              <p>Trợ lý tự tóm tắt sau mỗi 3 phút trò chuyện. Cần ngay thì bấm nút bên dưới.</p>
+              <p>Khi có trợ lý, phần trò chuyện được tóm tắt sau mỗi 3 phút, hoặc khi bạn bấm nút bên dưới.</p>
             </div>
           )}
           <SummarizeButton agentIdentity={agent?.identity} />
@@ -93,7 +95,9 @@ export function AiPanel({ open, onClose, onUnread }: Props) {
           {log.length === 0 ? (
             <div className="panel-empty">
               <Captions aria-hidden="true" />
-              <p>Bấm nút <strong>Phụ đề</strong> ở thanh dưới rồi nói. Chỉ lời của người đã bật mới hiện ở đây.</p>
+              {agent
+            ? <p>Bấm nút <strong>Phụ đề</strong> ở thanh dưới rồi nói. Chỉ lời của người đã bật mới hiện ở đây.</p>
+            : <p>Phụ đề sẽ dùng được sau khi trợ lý vào phòng.</p>}
             </div>
           ) : (
             <ol

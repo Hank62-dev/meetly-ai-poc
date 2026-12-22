@@ -3,7 +3,7 @@ import { Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { InviteButton } from '@/features/invite'
-import { isRoomCode, Lobby, type Session } from '@/features/join-room'
+import { hostKeyOf, isRoomCode, Lobby, type Session } from '@/features/join-room'
 import { AiPanel } from '@/widgets/ai-panel'
 import { AppHeader } from '@/widgets/app-header'
 import { ControlBar, VideoStage } from '@/widgets/video-stage'
@@ -65,7 +65,9 @@ function Meeting({ room }: { room: string }) {
           <VideoStage />
           <ControlBar panelOpen={panelOpen} unread={unread} onTogglePanel={() => setPanelOpen((open) => !open)} />
         </div>
-        <AiPanel open={panelOpen} onClose={() => setPanelOpen(false)} onUnread={setUnread} />
+        <AiPanel open={panelOpen} onClose={() => setPanelOpen(false)} onUnread={setUnread}
+          access={{ room, hostKey: hostKeyOf(room), accessCode: session.accessCode }}
+        />
       </div>
       <RoomAudioRenderer />
     </LiveKitRoom>

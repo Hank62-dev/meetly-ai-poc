@@ -383,3 +383,8 @@ input:not([type='radio']) {
   .control-bar { gap: 0.4rem; }
   .captioning { padding: 0 0.7rem; }
 }
+
+/* Chủ tọa mời trợ lý vào phòng. */
+.assistant { display: grid; justify-items: center; gap: 0.35rem; margin: 0 0.75rem 0.6rem; }
+.assistant-note { padding: 0.5rem 0.75rem; border-radius: var(--radius); background: var(--secondary); font-size: 0.8125rem; text-align: center; }
+.assistant-remove { height: 1.75rem; font-size: 0.75rem; color: var(--muted-foreground); }
