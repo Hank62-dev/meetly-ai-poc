@@ -1,0 +1,20 @@
+{
+  "name": "agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=../.env src/main.ts dev",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@livekit/agents": "1.12.1",
+    "@livekit/agents-plugin-deepgram": "1.12.1",
+    "@livekit/rtc-node": "1.2.4",
+    "@poc/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
