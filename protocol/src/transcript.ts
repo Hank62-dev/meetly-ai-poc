@@ -27,3 +27,6 @@ export function parseTranscript(json: string): Transcript | null {
     return null;
   }
 }
+
+/** Attribute người nói tự đặt: "on" thì agent mới nghe và tạo phụ đề cho người đó. */
+export const CAPTIONS_ATTRIBUTE = 'ai.captions';
