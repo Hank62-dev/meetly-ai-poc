@@ -1,7 +1,7 @@
 export type Connection = { token: string; url: string }
 
 /** Kết nối kèm lựa chọn mic, camera ở màn chờ. */
-export type Session = Connection & { audio: boolean; video: boolean; accessCode: string }
+export type Session = Connection & { audio: boolean; video: boolean; micId: string; cameraId: string; accessCode: string }
 
 export const ROOM_PATTERN = '[a-z0-9\\-]{3,40}'
 export const MAX_NAME_LENGTH = 40

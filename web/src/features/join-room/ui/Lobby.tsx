@@ -1,11 +1,12 @@
-import { createLocalVideoTrack, type LocalVideoTrack } from 'livekit-client'
+import { createLocalVideoTrack, Room, type LocalVideoTrack } from 'livekit-client'
 import { Mic, MicOff, Video, VideoOff } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { IS_DEPLOYED } from '@/shared/config/api'
 import { recall, remember } from '@/shared/lib/storage'
 import { requestToken, wakeApi } from '../api/requestToken'
 import { MAX_NAME_LENGTH, type Session } from '../model/connection'
 import { hostKeyOf } from '../model/host'
+import { MicLevel } from './MicLevel'
 
 export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Session) => void }) {
   const [name, setName] = useState(() => recall('name'))
@@ -14,6 +15,17 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
   const [video, setVideo] = useState(() => recall('camera') !== 'off')
   const [error, setError] = useState('')
   const [joining, setJoining] = useState(false)
+
+  const [micId, setMicId] = useState(() => recall('micId'))
+  const [cameraId, setCameraId] = useState(() => recall('cameraId'))
+  const [mics, setMics] = useState<MediaDeviceInfo[]>([])
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([])
+
+  // Chỉ gọi sau khi đã mở được thiết bị: trước đó trình duyệt giấu tên.
+  const listDevices = useCallback(() => {
+    void Room.getLocalDevices('audioinput', false).then(setMics).catch(() => {})
+    void Room.getLocalDevices('videoinput', false).then(setCameras).catch(() => {})
+  }, [])
 
   useEffect(wakeApi, [])
 
@@ -27,7 +39,9 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
       remember('code', code)
       remember('mic', audio ? 'on' : 'off')
       remember('camera', video ? 'on' : 'off')
-      onJoin({ ...connection, audio, video, accessCode: code })
+      remember('micId', micId)
+      remember('cameraId', cameraId)
+      onJoin({ ...connection, audio, video, micId, cameraId, accessCode: code })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không vào được phòng.')
       setJoining(false)
@@ -37,10 +51,15 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
   return (
     <div className="lobby">
       <div>
-        <Preview enabled={video} name={name} />
+        <Preview enabled={video} name={name} deviceId={cameraId} onReady={listDevices} />
         <div className="preview-toggles">
           <DeviceSwitch on={audio} onToggle={() => setAudio(!audio)} label="Mic" icon={audio ? Mic : MicOff} />
           <DeviceSwitch on={video} onToggle={() => setVideo(!video)} label="Camera" icon={video ? Video : VideoOff} />
+        </div>
+        {audio && <MicLevel deviceId={micId} onReady={listDevices} />}
+        <div className="device-pickers">
+          {audio && <DevicePicker label="Mic" devices={mics} value={micId} onChange={setMicId} />}
+          {video && <DevicePicker label="Camera" devices={cameras} value={cameraId} onChange={setCameraId} />}
         </div>
       </div>
       <form className="card lobby-form" onSubmit={submit}>
@@ -80,7 +99,19 @@ function DeviceSwitch({ on, onToggle, label, icon: Icon }: { on: boolean; onTogg
   )
 }
 
-function Preview({ enabled, name }: { enabled: boolean; name: string }) {
+function DevicePicker({ label, devices, value, onChange }: { label: string; devices: MediaDeviceInfo[]; value: string; onChange: (id: string) => void }) {
+  if (devices.length < 2) return null
+  return (
+    <select aria-label={`Chọn ${label.toLowerCase()}`} value={value} onChange={(e) => onChange(e.target.value)}>
+      {!devices.some((d) => d.deviceId === value) && <option value={value}>{label} mặc định</option>}
+      {devices.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || label}</option>)}
+    </select>
+  )
+}
+
+type PreviewProps = { enabled: boolean; name: string; deviceId: string; onReady: () => void }
+
+function Preview({ enabled, name, deviceId, onReady }: PreviewProps) {
   const element = useRef<HTMLVideoElement>(null)
   const [failed, setFailed] = useState(false)
 
@@ -88,19 +119,20 @@ function Preview({ enabled, name }: { enabled: boolean; name: string }) {
     if (!enabled) return
     let track: LocalVideoTrack | undefined
     let stopped = false
-    createLocalVideoTrack()
+    createLocalVideoTrack(deviceId ? { deviceId } : {})
       .then((created) => {
         if (stopped) return created.stop()
         track = created
         setFailed(false)
         if (element.current) created.attach(element.current)
+        onReady()
       })
       .catch(() => setFailed(true))
     return () => {
       stopped = true
       track?.stop()
     }
-  }, [enabled])
+  }, [enabled, deviceId, onReady])
 
   return (
     <div className="preview">

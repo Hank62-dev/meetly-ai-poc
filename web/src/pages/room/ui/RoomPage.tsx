@@ -1,6 +1,6 @@
-import { LiveKitRoom, RoomAudioRenderer, useParticipants } from '@livekit/components-react'
+import { LiveKitRoom, RoomAudioRenderer, useParticipants, useRoomContext } from '@livekit/components-react'
 import { Users, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { InviteButton } from '@/features/invite'
 import { hostKeyOf, isRoomCode, Lobby, type Session } from '@/features/join-room'
@@ -21,7 +21,18 @@ function Meeting({ room }: { room: string }) {
   const [panelOpen, setPanelOpen] = useState(true)
   const [unread, setUnread] = useState(false)
   const [error, setError] = useState('')
+  const [hasContent, setHasContent] = useState(false)
   const navigate = useNavigate()
+  // Mic, camera đã chọn ở màn chờ, dùng cả khi bật lại giữa buổi.
+  const options = useMemo(
+    () => ({
+      // Mặc định SDK ngắt ngay ở beforeunload: bấm "Hủy" ở hộp hỏi vẫn bị đá khỏi phòng.
+      disconnectOnPageLeave: false,
+      audioCaptureDefaults: { deviceId: session?.micId || undefined },
+      videoCaptureDefaults: { deviceId: session?.cameraId || undefined },
+    }),
+    [session],
+  )
 
   if (!session) {
     return (
@@ -40,6 +51,7 @@ function Meeting({ room }: { room: string }) {
       data-lk-theme="default"
       serverUrl={session.url}
       token={session.token}
+      options={options}
       audio={session.audio}
       video={session.video}
       onDisconnected={() => navigate('/', { replace: true })}
@@ -63,15 +75,27 @@ function Meeting({ room }: { room: string }) {
       <div className="room-body">
         <div className="room-main">
           <VideoStage />
-          <ControlBar panelOpen={panelOpen} unread={unread} onTogglePanel={() => setPanelOpen((open) => !open)} />
+          <ControlBar panelOpen={panelOpen} unread={unread} confirmLeave={hasContent} onTogglePanel={() => setPanelOpen((open) => !open)} />
         </div>
-        <AiPanel open={panelOpen} onClose={() => setPanelOpen(false)} onUnread={setUnread}
+        <AiPanel open={panelOpen} onClose={() => setPanelOpen(false)} onUnread={setUnread} onContent={setHasContent}
           access={{ room, hostKey: hostKeyOf(room), accessCode: session.accessCode }}
         />
       </div>
       <RoomAudioRenderer />
+      <LeaveOnPageHide />
     </LiveKitRoom>
   )
+}
+
+/** Đóng hay tải lại trang thật thì rời phòng ngay, không để lại người "ma". */
+function LeaveOnPageHide() {
+  const room = useRoomContext()
+  useEffect(() => {
+    const leave = () => void room.disconnect()
+    window.addEventListener('pagehide', leave)
+    return () => window.removeEventListener('pagehide', leave)
+  }, [room])
+  return null
 }
 
 function PeopleCount() {
