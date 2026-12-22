@@ -53,6 +53,16 @@ public sealed class TokenEndpointTests
     }
 
     [Fact]
+    public async Task Asks_LiveKit_to_dispatch_only_this_projects_agent()
+    {
+        var body = await (await Request(CreateClient(), "hop-nhom", "An")).Content.ReadFromJsonAsync<JsonElement>();
+
+        var agents = Claims(body.GetProperty("token").GetString()!).GetProperty("roomConfig").GetProperty("agents");
+        var agent = Assert.Single(agents.EnumerateArray());
+        Assert.Equal("meetly-poc", agent.GetProperty("agentName").GetString());
+    }
+
+    [Fact]
     public async Task Gives_two_people_with_the_same_name_different_identities()
     {
         var client = CreateClient();

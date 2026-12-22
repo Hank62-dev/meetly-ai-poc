@@ -11,6 +11,8 @@ public static partial class TokenEndpoint
 {
     public const string RateLimitPolicy = "token";
     private const int MaxNameLength = 40;
+    // Cùng giá trị với AGENT_NAME trong protocol/src/transcript.ts.
+    private const string AgentName = "meetly-poc";
 
     [GeneratedRegex(@"\A[a-z0-9-]{3,40}\z")]
     private static partial Regex RoomName();
@@ -44,6 +46,8 @@ public static partial class TokenEndpoint
                 Room = room,
                 CanUpdateOwnMetadata = true, // để đặt attribute chọn ngôn ngữ dịch
             })
+            // Gọi agent đích danh khi phòng được tạo: project LiveKit dùng chung với app khác.
+            .WithRoomConfig(new RoomConfiguration { Agents = { new RoomAgentDispatch { AgentName = AgentName } } })
             .WithTtl(TimeSpan.FromHours(1))
             .ToJwt();
 
