@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { initializeLogger, stt } from '@livekit/agents';
+import { inference, initializeLogger, stt } from '@livekit/agents';
 import * as deepgram from '@livekit/agents-plugin-deepgram';
 import * as soniox from '@livekit/agents-plugin-soniox';
 import { AudioFrame } from '@livekit/rtc-node';
@@ -14,6 +14,8 @@ const providers: Record<string, () => stt.STT> = {
   'nova-3-vi': () => new deepgram.STT({ model: 'nova-3', language: 'vi' }),
   'nova-3-multi': () => new deepgram.STT({ model: 'nova-3', language: 'multi', endpointing: 100 }),
   soniox: () => new soniox.STT({ languageHints: ['vi', 'en'] }),
+  // Soniox qua LiveKit Inference: tính vào credit LiveKit, không cần số dư Soniox.
+  'soniox-livekit': () => new inference.STT({ model: 'soniox/stt-rt-v6', language: 'multi' }),
 };
 
 const RATE = 16000;
