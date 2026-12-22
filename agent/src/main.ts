@@ -9,6 +9,8 @@ import {
   TrackSource,
   type AudioFrame,
   type Participant,
+  type RemoteParticipant,
+  type RemoteTrackPublication,
   type TrackPublication,
 } from '@livekit/rtc-node';
 import {
@@ -97,19 +99,29 @@ export default defineAgent({
       if (publication.sid) void captioner.stop(publication.sid);
     };
 
+    // Chỉ tải âm thanh của người đã bật phụ đề; tiếng của người khác không tới agent.
+    const sync = (publication: RemoteTrackPublication, participant: RemoteParticipant) => {
+      if (publication.source !== TrackSource.SOURCE_MICROPHONE || participant.kind === ParticipantKind.AGENT) return;
+      const wanted = participant.attributes[CAPTIONS_ATTRIBUTE] === 'on';
+      publication.setSubscribed(wanted);
+      if (wanted) listen(publication, participant);
+      else ignore(publication);
+    };
+    const syncAll = (participant: RemoteParticipant) => {
+      for (const publication of participant.trackPublications.values()) sync(publication, participant);
+    };
+
     // Đăng ký trước khi kết nối để không sót người đã ở sẵn trong phòng.
     ctx.room
+      .on(RoomEvent.TrackPublished, sync)
       .on(RoomEvent.TrackSubscribed, (_track, publication, participant) => listen(publication, participant))
       .on(RoomEvent.TrackUnsubscribed, (_track, publication) => ignore(publication))
       .on(RoomEvent.TrackUnpublished, (publication) => ignore(publication))
       .on(RoomEvent.TrackMuted, (publication) => ignore(publication))
       .on(RoomEvent.TrackUnmuted, (publication, participant) => listen(publication, participant))
       .on(RoomEvent.ParticipantAttributesChanged, (changed, participant) => {
-        if (!(CAPTIONS_ATTRIBUTE in changed)) return;
-        for (const publication of participant.trackPublications.values()) {
-          if (participant.attributes[CAPTIONS_ATTRIBUTE] === 'on') listen(publication, participant);
-          else ignore(publication);
-        }
+        const remote = ctx.room.remoteParticipants.get(participant.identity);
+        if (CAPTIONS_ATTRIBUTE in changed && remote) syncAll(remote);
       })
       .on(RoomEvent.ParticipantDisconnected, (participant) => {
         for (const publication of participant.trackPublications.values()) ignore(publication);
@@ -137,7 +149,9 @@ export default defineAgent({
         if (ack) metrics.shown(ack.segmentId, ack.kind);
       });
     });
-    await ctx.connect(undefined, AutoSubscribe.AUDIO_ONLY);
+    await ctx.connect(undefined, AutoSubscribe.SUBSCRIBE_NONE);
+    // Người vào trước agent không phát sự kiện TrackPublished.
+    for (const participant of ctx.room.remoteParticipants.values()) syncAll(participant);
     if (summaries) {
       ctx.room.localParticipant?.registerRpcMethod(SUMMARIZE_RPC, ({ payload }) => summaries.request(payload === 'final'));
       timer = setInterval(() => void summaries.periodic(), SUMMARY_EVERY_MS);
