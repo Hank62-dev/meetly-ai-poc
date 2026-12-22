@@ -1,9 +1,9 @@
-import { useChat, useParticipantAttribute, useRemoteParticipants } from '@livekit/components-react'
+import { useChat, useParticipantAttribute, useRemoteParticipants, useRoomContext } from '@livekit/components-react'
 import { STT_STATUS_ATTRIBUTE, type Transcript } from '@poc/protocol'
 import type { Participant } from 'livekit-client'
 import { ArrowDown, Captions, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { SummaryView, useSummary } from '@/entities/summary'
+import { requestSummary, SummaryView, useSummary } from '@/entities/summary'
 import { TranscriptLine, translationKey, useTranscriptLog, useTranslations } from '@/entities/transcript'
 import { ChatView } from '@/features/chat'
 import { AssistantControl, type AssistantAccess } from '@/features/toggle-assistant'
@@ -19,6 +19,7 @@ const TABS = [{ id: 'captions', label: 'Phụ đề' }, { id: 'summary', label: 
 type Props = { open: boolean; onClose: () => void; onUnread: (unread: boolean) => void; access: AssistantAccess }
 
 export function AiPanel({ open, onClose, onUnread, access }: Props) {
+  const room = useRoomContext()
   const log = useTranscriptLog()
   const summary = useSummary()
   const { chatMessages, send } = useChat()
@@ -69,7 +70,14 @@ export function AiPanel({ open, onClose, onUnread, access }: Props) {
           <X aria-hidden="true" />
         </button>
       </header>
-      {tab !== 'chat' && <AssistantControl {...access} present={Boolean(agent)} />}
+      {/* Chỉ ẩn ở tab chat, không tháo ra, để trạng thái đang mời không bị mất. */}
+      <div hidden={tab === 'chat'}>
+        <AssistantControl
+          {...access}
+          present={Boolean(agent)}
+          beforeRemove={async () => agent && (await requestSummary(room, agent.identity, true))}
+        />
+      </div>
       {tab === 'chat' ? (
         <ChatView messages={chatMessages} send={send} />
       ) : tab === 'summary' ? (

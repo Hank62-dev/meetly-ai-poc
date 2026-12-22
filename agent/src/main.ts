@@ -139,7 +139,7 @@ export default defineAgent({
     });
     await ctx.connect(undefined, AutoSubscribe.AUDIO_ONLY);
     if (summaries) {
-      ctx.room.localParticipant?.registerRpcMethod(SUMMARIZE_RPC, () => summaries.request());
+      ctx.room.localParticipant?.registerRpcMethod(SUMMARIZE_RPC, ({ payload }) => summaries.request(payload === 'final'));
       timer = setInterval(() => void summaries.periodic(), SUMMARY_EVERY_MS);
     }
   },

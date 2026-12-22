@@ -1,7 +1,7 @@
 import { useRoomContext } from '@livekit/components-react'
-import { SUMMARIZE_RPC, summarizeReplySchema } from '@poc/protocol'
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
+import { requestSummary } from '@/entities/summary'
 
 const MESSAGES = {
   ok: '',
@@ -19,13 +19,7 @@ export function SummarizeButton({ agentIdentity }: { agentIdentity: string | und
     setBusy(true)
     setMessage('')
     try {
-      const reply = await room.localParticipant.performRpc({
-        destinationIdentity: agentIdentity,
-        method: SUMMARIZE_RPC,
-        payload: '',
-        responseTimeout: 40_000,
-      })
-      setMessage(MESSAGES[summarizeReplySchema.parse(reply)])
+      setMessage(MESSAGES[await requestSummary(room, agentIdentity)])
     } catch {
       setMessage(MESSAGES.error)
     }

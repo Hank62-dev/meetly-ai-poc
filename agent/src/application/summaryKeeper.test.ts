@@ -71,6 +71,22 @@ test('resends the last summary instead of spending a call when pressed again', a
   assert.equal(sent.length, 3);
 });
 
+test('takes in the last sentences when the assistant is about to leave', async () => {
+  const { keeper, calls, say } = setup();
+  say(1);
+  await keeper.request();
+  say(1, 'câu chốt');
+  assert.equal(await keeper.request(true), 'ok');
+  assert.deepEqual(calls[1]!.input.lines.map((l) => l.text), ['câu chốt']);
+});
+
+test('matches an assignee as a whole word', async () => {
+  const { keeper, sent, say } = setup({ summarize: async () => draft('ý', 'An') });
+  say(1, 'quan trọng là toàn bộ gian hàng', 'Bình');
+  await keeper.request();
+  assert.equal(sent[0]!.actionItems[0]!.assignee, null);
+});
+
 test('never runs two summaries at once', async () => {
   let release = () => {};
   const { keeper, calls, say } = setup({

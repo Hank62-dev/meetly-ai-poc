@@ -40,8 +40,10 @@ export class SummaryKeeper {
     if (this.fresh.length >= MIN_NEW_LINES) await this.run(this.deps.live);
   }
 
-  async request(): Promise<SummarizeReply> {
-    const recent = this.latest && this.now() - this.latest.generatedAt < MIN_GAP_MS;
+  /** `final`: trợ lý sắp ra khỏi phòng, lấy hết câu mới dù vừa tóm tắt xong. */
+  async request(final = false): Promise<SummarizeReply> {
+    if (final) await this.running;
+    const recent = !final && this.latest && this.now() - this.latest.generatedAt < MIN_GAP_MS;
     if (this.latest && !this.running && (recent || !this.fresh.length)) {
       await this.send(this.latest); // cho cả người vào sau
       return 'ok';

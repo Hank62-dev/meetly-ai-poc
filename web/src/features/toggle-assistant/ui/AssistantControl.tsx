@@ -4,13 +4,20 @@ import { setAssistant } from '../api/setAssistant'
 
 export type AssistantAccess = { room: string; hostKey: string; accessCode: string }
 
-type Props = AssistantAccess & { present: boolean }
+type Props = AssistantAccess & {
+  present: boolean
+  /** Chạy trước khi mời trợ lý ra, ví dụ để lấy bản tóm tắt cuối. */
+  beforeRemove: () => Promise<unknown>
+}
 
 /** Chủ tọa mời trợ lý vào hoặc ra; người khác chỉ thấy trạng thái. */
-export function AssistantControl({ room, hostKey, accessCode, present }: Props) {
+export function AssistantControl({ room, hostKey, accessCode, present, beforeRemove }: Props) {
   const [waitingFor, setWaitingFor] = useState<boolean | null>(null)
   const [failed, setFailed] = useState(false)
   const busy = waitingFor !== null && waitingFor !== present
+
+  // Đã tới trạng thái mong muốn thì thôi chờ, để agent tự rời sau đó không làm nút kẹt ở "đang vào".
+  if (waitingFor === present) setWaitingFor(null)
 
   // Agent có thể không vào được; quá lâu thì cho bấm lại.
   useEffect(() => {
@@ -23,6 +30,8 @@ export function AssistantControl({ room, hostKey, accessCode, present }: Props) 
     setFailed(false)
     setWaitingFor(on)
     try {
+      // Không lấy được tóm tắt thì vẫn mời ra như chủ tọa muốn.
+      if (!on) await beforeRemove().catch(() => {})
       await setAssistant(room, hostKey, accessCode, on)
     } catch {
       setWaitingFor(null)
