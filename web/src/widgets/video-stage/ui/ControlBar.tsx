@@ -1,18 +1,20 @@
 import { MediaDeviceMenu, StartAudio, useTrackToggle } from '@livekit/components-react'
 import { Track } from 'livekit-client'
-import { Mic, MicOff, PanelRight, Video, VideoOff } from '@/shared/ui/icons'
+import { Mic, MicOff, More, PanelRight, Video, VideoOff } from '@/shared/ui/icons'
 import { RaiseHandButton } from '@/features/raise-hand'
 import { ReactionButton } from '@/features/reactions'
 import { ShareScreenButton } from '@/features/share-screen'
 import { CaptioningButton } from '@/features/toggle-captioning'
 import { EffectsButton } from '@/features/video-effects'
+import { useState } from 'react'
 import { useShortcut } from '@/shared/lib/useShortcut'
 import { LeaveButton } from './LeaveButton'
 
-type Props = { panelOpen: boolean; unread: boolean; onTogglePanel: () => void; confirmLeave: boolean }
+type Props = { panelOpen: boolean; unread: boolean; onTogglePanel: () => void; confirmLeave: boolean; onEndForAll?: () => Promise<void> }
 
-export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave }: Props) {
+export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave, onEndForAll }: Props) {
   useShortcut('b', onTogglePanel)
+  const [more, setMore] = useState(false)
 
   return (
     <div className="control-bar">
@@ -21,10 +23,16 @@ export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave }: P
       <DeviceControl source={Track.Source.Microphone} kind="audioinput" label="Mic" shortcut="m" On={Mic} Off={MicOff} />
       <DeviceControl source={Track.Source.Camera} kind="videoinput" label="Camera" shortcut="v" On={Video} Off={VideoOff} />
       <CaptioningButton />
-      <ShareScreenButton />
-      <ReactionButton />
-      <RaiseHandButton />
-      <EffectsButton />
+      {/* Màn hình rộng thì các nút này nằm thẳng trên thanh; điện thoại thì nằm trong khay. */}
+      <div className="more-tray" data-open={more}>
+        <ShareScreenButton />
+        <ReactionButton />
+        <RaiseHandButton />
+        <EffectsButton />
+      </div>
+      <button type="button" className={more ? 'round round-active more-toggle' : 'round more-toggle'} onClick={() => setMore(!more)} aria-expanded={more} aria-label="Thêm">
+        <More aria-hidden="true" />
+      </button>
       <button
         type="button"
         className={panelOpen ? 'round round-active' : 'round'}
@@ -37,7 +45,7 @@ export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave }: P
         <PanelRight aria-hidden="true" />
         {unread && <i className="unread" aria-hidden="true" />}
       </button>
-      <LeaveButton confirm={confirmLeave} />
+      <LeaveButton confirm={confirmLeave} onEndForAll={onEndForAll} />
     </div>
   )
 }

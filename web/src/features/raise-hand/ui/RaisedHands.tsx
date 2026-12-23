@@ -2,7 +2,7 @@ import { useParticipants } from '@livekit/components-react'
 import { HAND_ATTRIBUTE } from '@poc/protocol'
 import { Emoji } from '@/shared/ui/Emoji'
 
-/** Ai giơ trước đứng trước, để chủ tọa gọi theo thứ tự. */
+/** Ai giơ trước đứng trước, để chủ phòng gọi theo thứ tự. */
 export function RaisedHands() {
   const raised = useParticipants()
     .filter((p) => p.attributes[HAND_ATTRIBUTE])

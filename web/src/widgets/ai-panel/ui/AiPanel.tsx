@@ -12,6 +12,7 @@ import { DownloadTranscript } from '@/features/export-transcript'
 import { SummarizeButton } from '@/features/request-summary'
 import { useShortcut } from '@/shared/lib/useShortcut'
 import { recall, remember } from '@/shared/lib/storage'
+import { CaptionOverlay } from './CaptionOverlay'
 import { ChatToast } from './ChatToast'
 import { LiveAnnouncer } from './LiveAnnouncer'
 
@@ -74,8 +75,11 @@ export function AiPanel({ open, onClose, onOpen, onUnread, onContent, access }: 
 
   const translationOf = (line: Transcript) => translations.get(translationKey(line.segmentId, language))
 
+  const lastLine = log.at(-1)
+
   return (
     <>
+      {!open && lastLine && <CaptionOverlay line={lastLine} translation={translationOf(lastLine)} />}
       {latest && latest.id !== dismissed && (
         <ChatToast message={latest} onOpen={() => { setTab('chat'); onOpen() }} onDismiss={() => setDismissed(latest.id)} />
       )}

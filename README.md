@@ -46,7 +46,8 @@ và tóm tắt ý chính, việc cần làm.
 | | |
 |---|---|
 | 🎥 **Phòng họp** | Video và audio, màn chờ xem trước camera, mời bằng một liên kết, viền sáng quanh người đang nói. Giao diện sáng và tối, dùng được trên điện thoại. |
-| 👑 **Chủ tọa quyết định** | Người tạo phòng mời trợ lý vào hoặc ra. Chưa mời thì không tốn phút agent, phút nhận dạng hay token. |
+| 👑 **Chủ phòng quyết định** | Người tạo phòng mời trợ lý vào hoặc ra (có thể đòi mã kích hoạt), tắt mic, camera, mời người ra, kết thúc cuộc họp. Mã phòng do server ký nên mã bịa không vào được. |
+| 📌 **Ghim và bố cục** | Ghim tối đa 4 ô; lưới, thanh bên hoặc tiêu điểm; ẩn hay lật gương hình của mình. Điện thoại có bố cục riêng. |
 | 💬 **Phụ đề tự chọn** | Mặc định tắt. Ai bật thì lời người đó mới được ghi, và cả phòng đọc được. |
 | 🌏 **Dịch theo từng người** | Mỗi người tự chọn đọc tiếng Việt, tiếng Anh hoặc không dịch. Câu nói trộn hai thứ tiếng vẫn được xử lý. |
 | ✨ **Tóm tắt** | Ý chính và việc cần làm kèm người phụ trách. Tự cập nhật trong lúc họp, hoặc bấm khi cần. |
@@ -63,9 +64,9 @@ và tóm tắt ý chính, việc cần làm.
 
 ## Một buổi họp
 
-1. **Tạo phòng**: bấm *Tạo phòng mới* rồi gửi liên kết cho mọi người. Bạn là chủ tọa.
+1. **Tạo phòng**: bấm *Tạo phòng mới* rồi gửi liên kết cho mọi người. Bạn là chủ phòng.
 2. **Vào phòng**: đặt tên, chọn bật mic và camera.
-3. **Mời trợ lý**: chủ tọa bấm *Mời trợ lý vào phòng*.
+3. **Mời trợ lý**: chủ phòng bấm *Mời trợ lý vào phòng*.
 4. **Bật phụ đề**: ai muốn lời mình được ghi thì bấm nút *Phụ đề*.
 5. **Đọc theo ý mình**: chọn ngôn ngữ dịch ở bảng bên.
 6. **Chốt lại**: bấm *Tóm tắt ngay* và tải biên bản.
@@ -105,7 +106,7 @@ flowchart LR
     Agent -- dịch, tóm tắt --> LLM
 ```
 
-- **Agent không tự vào phòng.** API chỉ gọi nó khi yêu cầu kèm đúng chìa khóa chủ tọa của phòng đó.
+- **Agent không tự vào phòng.** API chỉ gọi nó khi yêu cầu kèm đúng chìa khóa chủ phòng của phòng đó.
 - **Phụ đề đi trước, bản dịch theo sau**, ghép với nhau theo mã câu, nên phụ đề không phải chờ Gemini.
 - **Một câu chỉ dịch một lần cho mỗi ngôn ngữ**, dù bao nhiêu người cùng đọc.
 
@@ -153,6 +154,7 @@ Mở **http://localhost:5173** và tạo phòng. Thiết bị khác (điện tho
 | `GEMINI_SUMMARY_MODEL` | Model viết bản tóm tắt cuối. |
 | `AGENT_NAME` | Đặt `meetly-poc-local` khi chạy ở máy, để không lẫn với agent trên cloud. |
 | `ACCESS_CODE` | Mã truy cập của API. **Bắt buộc** khi chạy production. |
+| `ASSISTANT_CODE` | Mã kích hoạt trợ lý, chủ phòng phải nhập khi mời. Để trống thì không hỏi. |
 
 ## Lệnh
 
@@ -172,7 +174,7 @@ Script đo STT và dịch nằm trong `bench/`.
 | Phần | Nền tảng | Ghi chú |
 |---|---|---|
 | Web | **Vercel** | Tự deploy khi push lên `main`. Đặt `VITE_API_URL` trỏ tới API. |
-| API | **Render** | Blueprint `render.yaml`, gói free. Nhập `ACCESS_CODE` và `LIVEKIT_*` trên dashboard. Ngủ sau 15 phút, lần gọi đầu chờ khoảng một phút. |
+| API | **Render** | Blueprint `render.yaml`, gói free. Nhập `ACCESS_CODE`, `ASSISTANT_CODE` và `LIVEKIT_*` trên dashboard. Ngủ sau 15 phút, lần gọi đầu chờ khoảng một phút. |
 | Agent | **LiveKit Cloud Agents** | Build từ `Dockerfile`. Gói Build có 1.000 phút mỗi tháng. |
 
 Agent:
@@ -210,7 +212,7 @@ meetly-ai-poc/
 ## Trạng thái và giới hạn
 
 - Giai đoạn 1–4 đã xong. Đang ở giai đoạn 5 (đo và kết luận): chưa đo độ chính xác của phụ đề và chưa thử buổi họp dài.
-- Quyền chủ tọa lưu trên trình duyệt đã tạo phòng, chưa có đăng nhập.
+- Quyền chủ phòng lưu trên trình duyệt đã tạo phòng, chưa có đăng nhập.
 - Không lưu lịch sử: người vào sau không thấy phụ đề và chat cũ.
 - Lời nói của người bật phụ đề được gửi tới dịch vụ nhận dạng và Gemini. Gemini free tier dùng nội dung gửi lên để cải thiện sản phẩm của Google, nên đừng dùng cho cuộc họp có thông tin nhạy cảm.
 

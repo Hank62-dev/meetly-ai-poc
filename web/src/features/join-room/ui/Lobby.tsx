@@ -36,7 +36,7 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
     setError('')
     setJoining(true)
     try {
-      const connection = await requestToken(room, name, code)
+      const connection = await requestToken(room, name, code, hostKeyOf(room))
       remember('name', name)
       remember('code', code)
       remember('mic', audio ? 'on' : 'off')
@@ -68,7 +68,7 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
         <h1>{titleOf(room) || 'Sẵn sàng vào họp?'}</h1>
         <p className="muted">
           Phòng <strong className="room-code">{room}</strong>
-          {hostKeyOf(room) && '. Bạn là chủ tọa, trợ lý chỉ vào khi bạn mời.'}
+          {hostKeyOf(room) && '. Bạn là chủ phòng, trợ lý chỉ vào khi bạn mời.'}
         </p>
         <label>
           Tên của bạn

@@ -3,11 +3,11 @@ import type { Connection } from '../model/connection'
 
 type Problem = { errors?: Record<string, string[]> }
 
-export async function requestToken(room: string, displayName: string, accessCode: string): Promise<Connection> {
+export async function requestToken(room: string, displayName: string, accessCode: string, hostKey: string): Promise<Connection> {
   const response = await fetch(`${API_URL}/api/token`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ room, displayName, accessCode }),
+    body: JSON.stringify({ room, displayName, accessCode, hostKey }),
   }).catch(() => null)
 
   if (response?.ok) {

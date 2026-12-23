@@ -1,10 +1,10 @@
 /** Bộ icon của cả web (Phosphor, nét tròn hai tông). Đổi bộ khác thì chỉ sửa file này. */
 import {
   ArrowDownIcon, ArrowRightIcon, CalendarPlusIcon, CalendarStarIcon, CaretDownIcon,
-  CaretLeftIcon, CaretRightIcon, ChatCircleDotsIcon, CheckIcon, ClosedCaptioningIcon, CopyIcon, DownloadSimpleIcon,
+  CaretLeftIcon, CaretRightIcon, ChatCircleDotsIcon, CheckIcon, ClosedCaptioningIcon, CopyIcon, DotsThreeOutlineIcon, DownloadSimpleIcon,
   HandPalmIcon, ImageSquareIcon, LinkSimpleIcon, MagicWandIcon, MicrophoneIcon, MicrophoneSlashIcon, MoonStarsIcon,
-  PaperPlaneRightIcon, PhoneDisconnectIcon, RobotIcon, MonitorArrowUpIcon, SidebarSimpleIcon, SmileyIcon, SparkleIcon,
-  SubtitlesSlashIcon, SunIcon, TrashIcon, UsersIcon, VideoCameraIcon, VideoCameraSlashIcon, XIcon,
+  PaperPlaneRightIcon, PhoneDisconnectIcon, PushPinIcon, PushPinSlashIcon, RobotIcon, MonitorArrowUpIcon, SidebarSimpleIcon, SmileyIcon, SparkleIcon, SquaresFourIcon,
+  SubtitlesSlashIcon, SunIcon, TrashIcon, UserMinusIcon, UsersIcon, VideoCameraIcon, VideoCameraSlashIcon, XIcon,
   type Icon, type IconProps, type IconWeight,
 } from '@phosphor-icons/react'
 
@@ -48,3 +48,8 @@ export const Video = /*@__PURE__*/ themed(VideoCameraIcon)
 export const VideoOff = /*@__PURE__*/ themed(VideoCameraSlashIcon)
 export const WandSparkles = /*@__PURE__*/ themed(MagicWandIcon)
 export const X = /*@__PURE__*/ themed(XIcon, 'bold')
+export const LayoutGrid = /*@__PURE__*/ themed(SquaresFourIcon)
+export const Pin = /*@__PURE__*/ themed(PushPinIcon, 'fill')
+export const PinOff = /*@__PURE__*/ themed(PushPinSlashIcon, 'fill')
+export const UserMinus = /*@__PURE__*/ themed(UserMinusIcon)
+export const More = /*@__PURE__*/ themed(DotsThreeOutlineIcon, 'fill')
