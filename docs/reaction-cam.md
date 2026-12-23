@@ -71,3 +71,5 @@ Giai đoạn 0 quyết định có làm tiếp hay không.
 Đã đo bằng Chrome trên máy này, camera giả phát đoạn cắt từ video mẫu (640x360): 26–31 FPS, người kia thấy meme, che miệng nhận đúng.
 
 Chưa kiểm bằng người thật: ôm đầu, thả tim, giơ tay, chỉ vào camera, ngạc nhiên; 5 phút ở tab khác; điện thoại; tiêu chí 8/10.
+
+Thêm sau đó: chữ T (tạm dừng), chắp tay lạy, che mắt, thích, không thích, chữ V (12 cử chỉ; phím 1–9, bấm vào hình để thử). Chắp tay có đường dự phòng khi model chỉ thấy một tay.

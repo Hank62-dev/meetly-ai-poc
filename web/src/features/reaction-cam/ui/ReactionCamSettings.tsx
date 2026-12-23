@@ -17,11 +17,12 @@ export function ReactionCamSettings({ cam }: { cam: ReactionCam }) {
         Bật (cả phòng cùng thấy)
       </label>
       {cam.loading && <p className="muted" role="status">Đang tải bộ nhận diện…</p>}
-      {GESTURES.map((gesture, i) => <Row key={gesture} cam={cam} gesture={gesture} shortcut={String(i + 1)} />)}
+      {GESTURES.map((gesture) => <Row key={gesture} cam={cam} gesture={gesture} />)}
       {cam.enabled && (
         <>
-          <Shortcuts cam={cam} />
-          <p className="muted">Phím 1–6 bật thử từng meme, phím 0 tắt hết.</p>
+          {GESTURES.slice(0, 9).map((gesture, i) => <Shortcut key={gesture} shortcut={String(i + 1)} run={() => cam.overlay?.trigger(gesture)} />)}
+          <Shortcut shortcut="0" run={() => cam.setEnabled(false)} />
+          <p className="muted">Bấm vào hình để thử, hoặc phím 1–9. Phím 0 tắt meme.</p>
           <label className="check">
             <input type="checkbox" checked={hud} onChange={(e) => setHud(e.target.checked)} />
             Xem chỉ số nhận diện
@@ -33,15 +34,15 @@ export function ReactionCamSettings({ cam }: { cam: ReactionCam }) {
   )
 }
 
-function Row({ cam, gesture, shortcut }: { cam: ReactionCam; gesture: Gesture; shortcut: string }) {
+function Row({ cam, gesture }: { cam: ReactionCam; gesture: Gesture }) {
   const { label, hint, image } = GESTURE_INFO[gesture]
   return (
     <div className="meme-row">
-      <label className="check" title={`${hint} (phím ${shortcut})`}>
-        <input type="checkbox" checked={!cam.off.has(gesture)} onChange={() => cam.toggleGesture(gesture)} />
+      <input type="checkbox" checked={!cam.off.has(gesture)} onChange={() => cam.toggleGesture(gesture)} aria-label={`Tự nhận: ${label}`} />
+      <button type="button" className="meme-try" onClick={() => cam.overlay?.trigger(gesture)} disabled={!cam.overlay} aria-label={`Thử: ${label}`} title="Thử">
         <img src={cam.custom[gesture] ?? image} alt="" />
-        <span><strong>{label}</strong><small>{hint}</small></span>
-      </label>
+      </button>
+      <span className="meme-name"><strong>{label}</strong><small>{hint}</small></span>
       <label className="btn btn-ghost btn-icon" title="Đổi ảnh">
         <ImagePlus aria-hidden="true" />
         <input
@@ -65,15 +66,8 @@ function Row({ cam, gesture, shortcut }: { cam: ReactionCam; gesture: Gesture; s
   )
 }
 
-function Shortcuts({ cam }: { cam: ReactionCam }) {
-  const fire = (i: number) => cam.overlay?.trigger(GESTURES[i]!)
-  useShortcut('1', () => fire(0))
-  useShortcut('2', () => fire(1))
-  useShortcut('3', () => fire(2))
-  useShortcut('4', () => fire(3))
-  useShortcut('5', () => fire(4))
-  useShortcut('6', () => fire(5))
-  useShortcut('0', () => cam.setEnabled(false))
+function Shortcut({ shortcut, run }: { shortcut: string; run: () => void }) {
+  useShortcut(shortcut, run)
   return null
 }
 

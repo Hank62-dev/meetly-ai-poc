@@ -1,6 +1,12 @@
 import type { Gesture } from './rules'
 
 export const GESTURE_INFO: Record<Gesture, { label: string; hint: string; image: string }> = {
+  timeout: { label: 'Tạm dừng', hint: 'Hai tay ghép chữ T', image: '/emoji/timeout.png' },
+  pray: { label: 'Chắp tay lạy', hint: 'Chắp hai tay trước ngực', image: '/emoji/pray.png' },
+  eyes: { label: 'Che mắt', hint: 'Lấy tay che mắt', image: '/emoji/facepalm.png' },
+  like: { label: 'Thích', hint: 'Giơ ngón cái lên', image: '/emoji/like.png' },
+  dislike: { label: 'Không thích', hint: 'Chĩa ngón cái xuống', image: '/emoji/dislike.png' },
+  victory: { label: 'Chữ V', hint: 'Giơ hai ngón', image: '/emoji/victory.png' },
   heart: { label: 'Thả tim', hint: 'Hai tay ghép hình tim', image: '/emoji/heart.png' },
   head: { label: 'Ôm đầu', hint: 'Hai tay hai bên đầu', image: '/emoji/head.png' },
   mouth: { label: 'Che miệng', hint: 'Đưa tay che miệng', image: '/emoji/mouth.png' },

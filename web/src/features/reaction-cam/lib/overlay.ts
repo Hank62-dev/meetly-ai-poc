@@ -47,8 +47,8 @@ export function createReactionOverlay(
           features.face = face
           // Làm mượt để meme không rung theo từng điểm mốc.
           box = box ? { x: (box.x + face.x) / 2, y: (box.y + face.y) / 2, width: (box.width + face.width) / 2, height: (box.height + face.height) / 2 } : face
-        } else if (now - seenFaceAt > HOLD_FACE_MS) {
-          features.face = null // tay che mặt thì còn giữ khung cũ một lúc
+        } else if (now - seenFaceAt > HOLD_FACE_MS && features.hands.length === 0) {
+          features.face = null // đang đưa tay lên che thì vẫn giữ khung mặt cũ
         }
       } else {
         features.hands = detectors.hands(frame, now)

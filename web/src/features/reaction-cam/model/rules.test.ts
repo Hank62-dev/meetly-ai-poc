@@ -49,6 +49,42 @@ test('pointing into the camera', () => {
   assert.equal(run([pointing]), 'point')
 })
 
+/** Bàn tay dựng đứng hoặc nằm ngang: chỉ đặt cổ tay và đầu ngón giữa, các điểm còn lại ở giữa. */
+function stretched(from: [number, number], to: [number, number]) {
+  const hand_ = hand((from[0] + to[0]) / 2, (from[1] + to[1]) / 2)
+  hand_.points[0] = { x: from[0], y: from[1], z: 0 }
+  hand_.points[12] = { x: to[0], y: to[1], z: 0 }
+  return hand_
+}
+
+test('two hands in a T', () => {
+  assert.equal(run([stretched([150, 380], [150, 310]), stretched([110, 305], [190, 305])]), 'timeout')
+})
+
+test('palms pressed together, seen as two hands or as one narrow hand', () => {
+  assert.equal(run([stretched([135, 330], [145, 260]), stretched([165, 330], [155, 260])]), 'pray')
+  const one = stretched([150, 330], [150, 250])
+  one.points[9] = { x: 150, y: 290, z: 0 }
+  one.points[5] = { x: 145, y: 292, z: 0 }
+  one.points[17] = { x: 155, y: 292, z: 0 }
+  assert.equal(run([one]), 'pray')
+})
+
+test('a hand over the eyes', () => {
+  assert.equal(run([hand(150, 140)]), 'eyes')
+})
+
+test('fingertips reaching the eyes still count as covering the mouth', () => {
+  const raised = hand(150, 195, Object.fromEntries([7, 8, 11, 12, 15, 16].map((i) => [i, { y: 145 }])))
+  assert.equal(run([raised]), 'mouth')
+})
+
+test('thumbs and victory come from the model', () => {
+  assert.equal(run([hand(320, 200, {}, 'Thumb_Up')]), 'like')
+  assert.equal(run([hand(320, 200, {}, 'Thumb_Down')]), 'dislike')
+  assert.equal(run([hand(320, 200, {}, 'Victory')]), 'victory')
+})
+
 test('a disabled gesture falls through to the next one', () => {
   assert.equal(detect({ face, jawOpen: 0.9, hands: [] }, new Set()), null)
 })
