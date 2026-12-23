@@ -1,9 +1,10 @@
-import { LiveKitRoom, RoomAudioRenderer, useParticipants, useRoomContext } from '@livekit/components-react'
-import { Users, X } from 'lucide-react'
+import { LiveKitRoom, RoomAudioRenderer, useRoomContext } from '@livekit/components-react'
+import { X } from '@/shared/ui/icons'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { RaisedHands } from '@/features/raise-hand'
 import { hostKeyOf } from '@/entities/room'
+import { PeopleButton } from '@/features/list-participants'
 import { InviteButton } from '@/features/invite'
 import { isRoomCode, Lobby, type Session } from '@/features/join-room'
 import { AiPanel } from '@/widgets/ai-panel'
@@ -64,7 +65,7 @@ function Meeting({ room }: { room: string }) {
     >
       <AppHeader>
         <RaisedHands />
-        <PeopleCount />
+        <PeopleButton />
         <InviteButton room={room} />
       </AppHeader>
       {error && (
@@ -81,7 +82,7 @@ function Meeting({ room }: { room: string }) {
           <VideoStage />
           <ControlBar panelOpen={panelOpen} unread={unread} confirmLeave={hasContent} onTogglePanel={() => setPanelOpen((open) => !open)} />
         </div>
-        <AiPanel open={panelOpen} onClose={() => setPanelOpen(false)} onUnread={setUnread} onContent={setHasContent}
+        <AiPanel open={panelOpen} onClose={() => setPanelOpen(false)} onOpen={() => setPanelOpen(true)} onUnread={setUnread} onContent={setHasContent}
           access={{ room, hostKey: hostKeyOf(room), accessCode: session.accessCode }}
         />
       </div>
@@ -100,15 +101,4 @@ function LeaveOnPageHide() {
     return () => window.removeEventListener('pagehide', leave)
   }, [room])
   return null
-}
-
-function PeopleCount() {
-  const count = useParticipants().filter((p) => !p.isAgent).length
-  return (
-    <span className="people" title="Số người trong phòng">
-      <Users aria-hidden="true" />
-      {count}
-      <span className="sr-only"> người trong phòng</span>
-    </span>
-  )
 }
