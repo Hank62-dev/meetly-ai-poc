@@ -616,3 +616,15 @@ html [data-sonner-toast].app-toast[data-type='success'] [data-icon], html [data-
 html [data-sonner-toast].app-toast [data-description] { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; color: var(--muted-foreground); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 html [data-sonner-toast].app-toast [data-button] { height: 2rem; padding: 0 0.85rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font: inherit; font-weight: 600; }
 html [data-sonner-toast].app-toast [data-close-button] { background: var(--card); border-color: var(--border); color: var(--muted-foreground); }
+
+/* Ô được ghim, hoặc ô đứng một mình, hiện trọn khung hình: khung rộng mà cắt cho lấp đầy thì mất đầu. */
+.stage .focus > .grid .tile { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
+.stage .focus > .grid .tile video, .stage .grid .tile:only-child video { object-fit: contain; }
+.focus-strip { justify-content: safe center; }
+/* Màn rộng: ô nhỏ xếp cột bên phải, nhường chiều cao cho ô lớn. */
+@media (min-width: 861px) {
+  .focus { flex-direction: row; }
+  .focus > .grid { min-width: 0; }
+  .focus .focus-strip { flex-direction: column; width: 13rem; height: auto; overflow-x: hidden; overflow-y: auto; }
+  .stage .focus .focus-strip .tile { flex: 0 0 auto; width: 100%; aspect-ratio: 4 / 3; }
+}
