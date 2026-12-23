@@ -10,9 +10,9 @@ import { useState } from 'react'
 import { useShortcut } from '@/shared/lib/useShortcut'
 import { LeaveButton } from './LeaveButton'
 
-type Props = { panelOpen: boolean; unread: boolean; onTogglePanel: () => void; confirmLeave: boolean; onEndForAll?: () => Promise<void> }
+type Props = { panelOpen: boolean; unread: boolean; onTogglePanel: () => void; confirmLeave: boolean; onEndForAll?: () => Promise<void>; pendingTasks: number }
 
-export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave, onEndForAll }: Props) {
+export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave, onEndForAll, pendingTasks }: Props) {
   useShortcut('b', onTogglePanel)
   const [more, setMore] = useState(false)
 
@@ -45,7 +45,7 @@ export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave, onE
         <PanelRight aria-hidden="true" />
         {unread && <i className="unread" aria-hidden="true" />}
       </button>
-      <LeaveButton confirm={confirmLeave} onEndForAll={onEndForAll} />
+      <LeaveButton confirm={confirmLeave} onEndForAll={onEndForAll} pendingTasks={pendingTasks} />
     </div>
   )
 }

@@ -1,9 +1,10 @@
 import { useRoomContext } from '@livekit/components-react'
 import { parseTranscript, TRANSCRIPT_TOPIC, upsertTranscript, type Transcript } from '@poc/protocol'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { acknowledge } from './acknowledge'
 
-export function useTranscriptLog(): Transcript[] {
+/** `restore` nạp các câu cũ agent gửi lại. */
+export function useTranscriptLog() {
   const room = useRoomContext()
   const [log, setLog] = useState<Transcript[]>([])
 
@@ -19,5 +20,6 @@ export function useTranscriptLog(): Transcript[] {
     return () => room.unregisterTextStreamHandler(TRANSCRIPT_TOPIC)
   }, [room])
 
-  return log
+  const restore = useCallback((lines: Transcript[]) => setLog((current) => lines.reduce(upsertTranscript, current)), [])
+  return [log, restore] as const
 }

@@ -3,7 +3,7 @@ import {
   ArrowDownIcon, ArrowRightIcon, CalendarPlusIcon, CalendarStarIcon, CaretDownIcon,
   CaretLeftIcon, CaretRightIcon, ChatCircleDotsIcon, CheckIcon, ClosedCaptioningIcon, CopyIcon, DotsThreeOutlineIcon, DownloadSimpleIcon,
   HandPalmIcon, ImageSquareIcon, LinkSimpleIcon, MagicWandIcon, MicrophoneIcon, MicrophoneSlashIcon, MoonStarsIcon,
-  PaperPlaneRightIcon, PhoneDisconnectIcon, PushPinIcon, PushPinSlashIcon, RobotIcon, MonitorArrowUpIcon, SidebarSimpleIcon, SmileyIcon, SparkleIcon, SquaresFourIcon,
+  PaperPlaneRightIcon, PhoneDisconnectIcon, PushPinIcon, PushPinSlashIcon, QuestionIcon, RobotIcon, MonitorArrowUpIcon, SidebarSimpleIcon, SmileyIcon, SparkleIcon, SquaresFourIcon,
   SubtitlesSlashIcon, SunIcon, TrashIcon, UserMinusIcon, UsersIcon, VideoCameraIcon, VideoCameraSlashIcon, XIcon,
   type Icon, type IconProps, type IconWeight,
 } from '@phosphor-icons/react'
@@ -53,3 +53,4 @@ export const Pin = /*@__PURE__*/ themed(PushPinIcon, 'fill')
 export const PinOff = /*@__PURE__*/ themed(PushPinSlashIcon, 'fill')
 export const UserMinus = /*@__PURE__*/ themed(UserMinusIcon)
 export const More = /*@__PURE__*/ themed(DotsThreeOutlineIcon, 'fill')
+export const Question = /*@__PURE__*/ themed(QuestionIcon, 'fill')

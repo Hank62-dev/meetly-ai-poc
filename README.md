@@ -51,6 +51,9 @@ và tóm tắt ý chính, việc cần làm.
 | 💬 **Phụ đề tự chọn** | Mặc định tắt. Ai bật thì lời người đó mới được ghi, và cả phòng đọc được. |
 | 🌏 **Dịch theo từng người** | Mỗi người tự chọn đọc tiếng Việt, tiếng Anh hoặc không dịch. Câu nói trộn hai thứ tiếng vẫn được xử lý. |
 | ✨ **Tóm tắt** | Ý chính và việc cần làm kèm người phụ trách. Tự cập nhật trong lúc họp, hoặc bấm khi cần. |
+| 🙋 **Chưa hiểu** | Bấm ở một câu phụ đề để trợ lý nói lại cho dễ hiểu. Người nói biết có người chưa hiểu, không biết là ai. |
+| ✅ **Chốt việc** | Người được giao bấm nhận hoặc từ chối; biên bản ghi rõ. Rời phòng khi còn việc chưa chốt thì được nhắc. |
+| 🕒 **Vào sau không mất gì** | Vào trễ hoặc tải lại trang vẫn thấy phụ đề, bản dịch và tóm tắt trước đó, khi trợ lý còn trong phòng. |
 | 📝 **Chat và biên bản** | Chat chữ trong phòng. Tải tóm tắt và phụ đề về dạng văn bản. |
 | 🖼️ **Nền và bộ lọc** | Làm mờ nền, nền ảo, ảnh tự chọn (xử lý ngay trên máy) và bộ lọc màu. |
 | 🖥️ **Tương tác** | Chia sẻ màn hình, giơ tay, thả biểu tượng kèm pháo giấy. |

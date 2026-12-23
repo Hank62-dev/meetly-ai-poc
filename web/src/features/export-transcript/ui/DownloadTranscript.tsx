@@ -19,7 +19,10 @@ export function DownloadTranscript({ lines, translationOf, summary }: Props) {
           ...summary.keyPoints.map((p) => `- ${p}`),
           '',
           'VIỆC CẦN LÀM',
-          ...summary.actionItems.map((a) => `- ${a.assignee ? `${a.assignee}: ` : ''}${a.task}`),
+          ...summary.actionItems.map((a) => {
+            const status = a.response ? ` (${a.response.name} ${a.response.accepted ? 'đã nhận' : 'báo không phải việc của mình'})` : ''
+            return `- ${a.assignee ? `${a.assignee}: ` : ''}${a.task}${status}`
+          }),
           '',
           'PHỤ ĐỀ',
           '',

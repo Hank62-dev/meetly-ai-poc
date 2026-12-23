@@ -6,7 +6,10 @@ import { ArrowDown, Captions, Sparkles, X } from '@/shared/ui/icons'
 import { useEffect, useRef, useState } from 'react'
 import { requestSummary, SummaryView, useSummary } from '@/entities/summary'
 import { TranscriptLine, translationKey, useTranscriptLog, useTranslations } from '@/entities/transcript'
+import { ClarifyButton, useConfusedNotice } from '@/features/ask-clarification'
 import { ChatView } from '@/features/chat'
+import { awaitsMe, TaskResponse } from '@/features/confirm-task'
+import { useHistory } from '@/features/restore-history'
 import { AssistantControl, type AssistantAccess } from '@/features/toggle-assistant'
 import { LanguagePicker, type LanguageChoice } from '@/features/choose-language'
 import { DownloadTranscript } from '@/features/export-transcript'
@@ -27,23 +30,34 @@ type Props = {
   onUnread: (unread: boolean) => void
   /** Báo khi có phụ đề, tóm tắt hoặc chat sẽ mất nếu rời trang. */
   onContent: (hasContent: boolean) => void
+  /** Số việc được giao cho mình mà chưa trả lời. */
+  onPending: (count: number) => void
   access: AssistantAccess
 }
 
-export function AiPanel({ open, onClose, onOpen, onUnread, onContent, access }: Props) {
+export function AiPanel({ open, onClose, onOpen, onUnread, onContent, onPending, access }: Props) {
   const room = useRoomContext()
-  const log = useTranscriptLog()
-  const summary = useSummary()
+  const [log, restoreLog] = useTranscriptLog()
+  const [summary, restoreSummary] = useSummary()
   const { chatMessages, send } = useChat()
   const [readCount, setReadCount] = useState(0)
   // Giữ ở đây để đổi tab không mất chữ đang gõ.
   const [draft, setDraft] = useState('')
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('captions')
-  const translations = useTranslations()
+  const [translations, restoreTranslations] = useTranslations()
   const [language, setLanguage] = useState<LanguageChoice>(() => (recall('language') || 'off') as LanguageChoice)
   const [following, setFollowing] = useState(true)
   const agent = useRemoteParticipants().find((p) => p.isAgent)
   const list = useRef<HTMLOListElement>(null)
+  useConfusedNotice()
+  useHistory(agent?.identity, (history) => {
+    restoreLog(history.lines)
+    restoreTranslations(history.translations)
+    if (history.summary) restoreSummary(history.summary)
+  })
+  const myName = room.localParticipant.name ?? ''
+  const pending = agent ? (summary?.actionItems.filter((item) => awaitsMe(item, myName)).length ?? 0) : 0
+  useEffect(() => onPending(pending), [pending, onPending])
 
   // Chỉ tự cuộn khi người dùng đang ở cuối, không giật họ lên lúc đang đọc lại.
   useEffect(() => {
@@ -116,7 +130,7 @@ export function AiPanel({ open, onClose, onOpen, onUnread, onContent, access }: 
           <ChatView messages={chatMessages} send={send} draft={draft} onDraft={setDraft} />
         ) : tab === 'summary' ? (
           <>
-            {summary ? <SummaryView summary={summary} /> : (
+            {summary ? <SummaryView summary={summary} renderAction={agent && ((item) => <TaskResponse agent={agent.identity} item={item} />)} /> : (
               <div className="panel-empty">
                 <Sparkles aria-hidden="true" />
                 <p>Khi có trợ lý, phần trò chuyện được tóm tắt sau mỗi 3 phút, hoặc khi bạn bấm nút bên dưới.</p>
@@ -154,7 +168,13 @@ export function AiPanel({ open, onClose, onOpen, onUnread, onContent, access }: 
                     line={line}
                     translation={translationOf(line)}
                     continued={log[i - 1]?.speakerIdentity === line.speakerIdentity}
-                  />
+                  >
+                    {/* Câu một hai tiếng ("Ừ.", "Ok nhé.") không có gì để giải thích. */}
+                    {agent && line.isFinal && line.speakerIdentity !== room.localParticipant.identity && line.text.trim().split(/\s+/).length > 2 && (
+                      // Chưa chọn ngôn ngữ dịch thì giải thích bằng chính tiếng của câu đó.
+                      <ClarifyButton agent={agent.identity} segmentId={line.segmentId} lang={language !== 'off' ? language : line.lang.startsWith('en') ? 'en' : 'vi'} />
+                    )}
+                  </TranscriptLine>
                 ))}
               </ol>
             )}

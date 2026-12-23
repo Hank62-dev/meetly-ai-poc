@@ -6,7 +6,7 @@ import { useRef, useState } from 'react'
  * `confirm`: trong phòng đang có nội dung sẽ mất khi rời đi thì hỏi lại.
  * `onEndForAll`: chủ phòng được chọn kết thúc cuộc họp.
  */
-export function LeaveButton({ confirm, onEndForAll }: { confirm: boolean; onEndForAll?: () => Promise<void> }) {
+export function LeaveButton({ confirm, onEndForAll, pendingTasks }: { confirm: boolean; onEndForAll?: () => Promise<void>; pendingTasks: number }) {
   const [failed, setFailed] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const icon = <PhoneOff aria-hidden="true" />
@@ -22,6 +22,7 @@ export function LeaveButton({ confirm, onEndForAll }: { confirm: boolean; onEndF
       <dialog ref={dialog} className="card leave-dialog" aria-labelledby="leave-title">
         <h2 id="leave-title">Rời phòng?</h2>
         <p>{confirm ? 'Phụ đề, tóm tắt và chat sẽ mất. Muốn giữ biên bản thì ở lại và bấm tải trước.' : 'Bạn có thể vào lại bằng liên kết cũ.'}</p>
+        {pendingTasks > 0 && <p className="pending-tasks">Bạn còn {pendingTasks} việc được giao chưa chốt. Ở lại và mở tab Tóm tắt để nhận hoặc từ chối.</p>}
         {failed && <p role="alert" className="error">Chưa kết thúc được. Thử lại sau một lát.</p>}
         <div>
           <button type="button" className="btn btn-outline" autoFocus onClick={() => dialog.current?.close()}>Ở lại</button>

@@ -38,6 +38,7 @@ function Meeting({ room }: { room: string }) {
   const [panelOpen, setPanelOpen] = useState(() => !window.matchMedia('(max-width: 860px)').matches)
   const [unread, setUnread] = useState(false)
   const [hasContent, setHasContent] = useState(false)
+  const [pendingTasks, setPendingTasks] = useState(0)
   const navigate = useNavigate()
   const [layout, setLayout] = useLayoutPrefs()
   // Lỗi trong phòng ở lại tới khi người dùng đóng, hoặc khi rời trang.
@@ -120,9 +121,11 @@ function Meeting({ room }: { room: string }) {
       <div className="room-body">
         <div className="room-main">
           <VideoStage prefs={layout} />
-          <ControlBar panelOpen={panelOpen} unread={unread} confirmLeave={hasContent} onEndForAll={host ? () => moderate(host, 'end') : undefined} onTogglePanel={() => setPanelOpen((open) => !open)} />
+          <ControlBar
+            pendingTasks={pendingTasks} panelOpen={panelOpen} unread={unread} confirmLeave={hasContent} onEndForAll={host ? () => moderate(host, 'end') : undefined} onTogglePanel={() => setPanelOpen((open) => !open)} />
         </div>
         <AiPanel open={panelOpen} onClose={() => setPanelOpen(false)} onOpen={() => setPanelOpen(true)} onUnread={setUnread} onContent={setHasContent}
+          onPending={setPendingTasks}
           access={{ room, hostKey: hostKeyOf(room), accessCode: session.accessCode }}
         />
       </div>

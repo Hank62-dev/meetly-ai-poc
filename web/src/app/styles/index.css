@@ -628,3 +628,12 @@ html [data-sonner-toast].app-toast [data-close-button] { background: var(--card)
   .focus .focus-strip { flex-direction: column; width: 13rem; height: auto; overflow-x: hidden; overflow-y: auto; }
   .stage .focus .focus-strip .tile { flex: 0 0 auto; width: 100%; aspect-ratio: 4 / 3; }
 }
+
+.clarify { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.25rem; padding: 0.15rem 0.6rem; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 0.75rem; cursor: pointer; }
+.clarify:hover, .clarify:focus-visible { border-color: var(--brand); color: var(--brand); }
+.explained { margin-top: 0.35rem; padding: 0.5rem 0.7rem; border-left: 3px solid #fbbf24; border-radius: 0 var(--radius) var(--radius) 0; background: color-mix(in srgb, #fbbf24 12%, transparent); font-size: 0.875rem; }
+.task-status { color: var(--brand); font-size: 0.75rem; }
+.task-status.declined { color: #f59e0b; }
+.task-response { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.25rem; }
+.task-response .btn { height: 2rem; padding: 0 0.85rem; font-size: 0.8125rem; }
+.pending-tasks { color: #f59e0b; }

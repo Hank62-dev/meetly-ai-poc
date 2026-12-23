@@ -1,11 +1,11 @@
 import { useRoomContext } from '@livekit/components-react'
 import { parseTranslation, TRANSLATION_TOPIC, type Translation } from '@poc/protocol'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { acknowledge } from './acknowledge'
 
 export const translationKey = (segmentId: string, lang: string) => `${segmentId}:${lang}`
 
-export function useTranslations(): ReadonlyMap<string, Translation> {
+export function useTranslations() {
   const room = useRoomContext()
   const [translations, setTranslations] = useState<ReadonlyMap<string, Translation>>(new Map())
 
@@ -20,5 +20,8 @@ export function useTranslations(): ReadonlyMap<string, Translation> {
     return () => room.unregisterTextStreamHandler(TRANSLATION_TOPIC)
   }, [room])
 
-  return translations
+  const restore = useCallback((older: Translation[]) => setTranslations((current) =>
+    // Bản đang có mới hơn bản cũ gửi lại.
+    new Map([...older.map((t) => [translationKey(t.segmentId, t.lang), t] as const), ...current])), [])
+  return [translations as ReadonlyMap<string, Translation>, restore] as const
 }
