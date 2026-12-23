@@ -211,11 +211,6 @@ input:not([type='radio']) {
   color: var(--foreground);
   background: var(--background);
 }
-.room-error { margin: 0; padding: 0.5rem 1rem; background: #b91c1c; color: #fff; font-size: 0.875rem; }
-.room-error { display: flex; align-items: center; gap: 0.75rem; }
-.room-error span { flex: 1; }
-.room-error a { color: inherit; }
-.room-error button { display: grid; padding: 0.2rem; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .room-body { display: flex; flex: 1; gap: 0.75rem; min-height: 0; padding: 0.75rem; }
 .room-main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; gap: 0.75rem; }
 .stage { flex: 1; min-height: 0; overflow: hidden; }
@@ -462,12 +457,6 @@ button.people:hover { background: var(--secondary); color: var(--foreground); }
 .people-list li svg.off { color: var(--destructive); }
 .people-list li svg.on { color: var(--brand); }
 
-.chat-toast { position: fixed; top: 4.25rem; left: 0.75rem; z-index: 30; display: flex; align-items: flex-start; gap: 0.25rem; width: min(20rem, calc(100vw - 1.5rem)); padding: 0.4rem; box-shadow: var(--shadow-lift); animation: toast-in 0.2s ease-out; }
-.chat-toast-open { display: flex; flex: 1; align-items: flex-start; gap: 0.6rem; min-width: 0; padding: 0.35rem 0.45rem; border: 0; background: none; color: var(--foreground); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; }
-.chat-toast-open svg { flex-shrink: 0; width: 1.1rem; margin-top: 0.1rem; color: var(--brand); }
-.chat-toast-open > span { display: grid; min-width: 0; }
-.chat-toast-open > span > span { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-@keyframes toast-in { from { transform: translateY(-0.5rem); opacity: 0; } }
 
 .emoji { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
 .reaction-picker .emoji { display: block; width: 2rem; height: 2rem; }
@@ -524,7 +513,6 @@ button.people:hover { background: var(--secondary); color: var(--foreground); }
 .mute-all { width: 100%; margin-top: 0.75rem; height: 2.2rem; font-size: 0.8125rem; }
 .leave-dialog div { flex-wrap: wrap; }
 .leave-dialog .end-all { width: 100%; }
-.home-notice { margin: 0 auto 1.25rem; width: fit-content; max-width: 100%; padding: 0.6rem 1rem; font-size: 0.875rem; }
 
 .activation { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; width: 100%; }
 .activation input:not([type='radio']) { flex: 1; min-width: 9rem; height: 2.5rem; }
@@ -616,3 +604,15 @@ button.people:hover { background: var(--secondary); color: var(--foreground); }
   .more-tray .popover:popover-open { visibility: visible; bottom: 9rem; }
   .caption-overlay { bottom: 5rem; }
 }
+
+/* Toast của sonner theo màu của app. Bộ chọn phải nặng hơn mặc định của thư viện. */
+html [data-sonner-toaster][data-sonner-theme] { --normal-bg: var(--card); --normal-text: var(--foreground); --normal-border: var(--border); --border-radius: 1rem; font-family: inherit; }
+html [data-sonner-toast].app-toast { gap: 0.7rem; padding: 0.85rem 1rem; box-shadow: var(--shadow-lift); font-size: 0.875rem; }
+html [data-sonner-toast].app-toast [data-icon] { display: grid; flex-shrink: 0; place-items: center; width: 2rem; height: 2rem; margin: 0; border-radius: 999px; background: var(--secondary); color: var(--brand); }
+html [data-sonner-toast].app-toast [data-icon] svg { width: 1.15rem; height: 1.15rem; margin: 0; }
+html [data-sonner-toast].app-toast[data-type='error'] { border-color: color-mix(in srgb, #ef4444 45%, var(--border)); }
+html [data-sonner-toast].app-toast[data-type='error'] [data-icon] { background: color-mix(in srgb, #ef4444 16%, transparent); color: #ef4444; }
+html [data-sonner-toast].app-toast[data-type='success'] [data-icon], html [data-sonner-toast].app-toast[data-type='info'] [data-icon] { background: color-mix(in srgb, var(--brand) 16%, transparent); }
+html [data-sonner-toast].app-toast [data-description] { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; color: var(--muted-foreground); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+html [data-sonner-toast].app-toast [data-button] { height: 2rem; padding: 0 0.85rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font: inherit; font-weight: 600; }
+html [data-sonner-toast].app-toast [data-close-button] { background: var(--card); border-color: var(--border); color: var(--muted-foreground); }

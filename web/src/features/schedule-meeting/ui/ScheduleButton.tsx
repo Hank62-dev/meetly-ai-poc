@@ -1,3 +1,4 @@
+import { toast } from '@/shared/lib/toast'
 import { CalendarClock } from '@/shared/ui/icons'
 import { useRef, useState, type FormEvent } from 'react'
 import { roomLink, saveMeeting, type Meeting } from '@/entities/meeting'
@@ -12,21 +13,18 @@ export function ScheduleButton() {
   const [startsAt, setStartsAt] = useState<number | null>(null)
   const [timed, setTimed] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
   const [created, setCreated] = useState<Meeting | null>(null)
 
   function open() {
     setTitle('')
     setStartsAt(null)
     setTimed(false)
-    setError('')
     setCreated(null)
     dialog.current?.showModal()
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    setError('')
     setBusy(true)
     try {
       const { room, hostKey } = await createRoom()
@@ -35,7 +33,7 @@ export function ScheduleButton() {
       saveMeeting(meeting)
       setCreated(meeting)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Chưa tạo được phòng.')
+      toast.error(e instanceof Error ? e.message : 'Chưa tạo được phòng.')
     }
     setBusy(false)
   }
@@ -65,7 +63,6 @@ export function ScheduleButton() {
               Hẹn ngày giờ
             </label>
             {timed && <DateTimePicker value={startsAt} onChange={setStartsAt} />}
-            {error && <p role="alert" className="error">{error}</p>}
             <button type="submit" className="btn btn-primary" disabled={busy || (timed && startsAt === null)}>{busy ? 'Đang tạo…' : 'Tạo liên kết'}</button>
           </form>
         )}

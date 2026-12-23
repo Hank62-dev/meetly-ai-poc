@@ -1,3 +1,4 @@
+import { toast } from '@/shared/lib/toast'
 import { useChat, useParticipantAttribute, useRemoteParticipants, useRoomContext } from '@livekit/components-react'
 import { STT_STATUS_ATTRIBUTE, type Transcript } from '@poc/protocol'
 import type { Participant } from 'livekit-client'
@@ -40,7 +41,6 @@ export function AiPanel({ open, onClose, onOpen, onUnread, onContent, access }: 
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('captions')
   const translations = useTranslations()
   const [language, setLanguage] = useState<LanguageChoice>(() => (recall('language') || 'off') as LanguageChoice)
-  const [pickerError, setPickerError] = useState(false)
   const [following, setFollowing] = useState(true)
   const agent = useRemoteParticipants().find((p) => p.isAgent)
   const list = useRef<HTMLOListElement>(null)
@@ -129,9 +129,8 @@ export function AiPanel({ open, onClose, onOpen, onUnread, onContent, access }: 
             <LanguagePicker
               value={language}
               onChange={(next) => { setLanguage(next); remember('language', next) }}
-              onError={setPickerError}
+              onError={(failed) => { if (failed) toast.error('Chưa đổi được ngôn ngữ dịch. Thử chọn lại.') }}
             />
-            {pickerError && <p className="panel-warning" role="alert">Chưa đổi được ngôn ngữ dịch. Thử chọn lại.</p>}
             {agent && <SttWarning agent={agent} />}
 
             {log.length === 0 ? (

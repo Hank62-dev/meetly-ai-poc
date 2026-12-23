@@ -1,3 +1,4 @@
+import { toast } from '@/shared/lib/toast'
 import { Bot } from '@/shared/ui/icons'
 import { useEffect, useState, type FormEvent } from 'react'
 import { recall, remember } from '@/shared/lib/storage'
@@ -14,10 +15,8 @@ type Props = AssistantAccess & {
 /** Chủ phòng mời trợ lý vào hoặc ra; người khác chỉ thấy trạng thái. */
 export function AssistantControl({ room, hostKey, accessCode, present, beforeRemove }: Props) {
   const [waitingFor, setWaitingFor] = useState<boolean | null>(null)
-  const [failed, setFailed] = useState(false)
   // null: chưa cần hỏi mã.
   const [code, setCode] = useState<string | null>(null)
-  const [wrong, setWrong] = useState(false)
   const busy = waitingFor !== null && waitingFor !== present
 
   // Đã tới trạng thái mong muốn thì thôi chờ, để agent tự rời sau đó không làm nút kẹt ở "đang vào".
@@ -26,13 +25,11 @@ export function AssistantControl({ room, hostKey, accessCode, present, beforeRem
   // Agent có thể không vào được; quá lâu thì cho bấm lại.
   useEffect(() => {
     if (!busy) return
-    const timer = setTimeout(() => { setWaitingFor(null); setFailed(true) }, 45_000)
+    const timer = setTimeout(() => { setWaitingFor(null); toast.error('Chưa làm được. Đợi một lát rồi bấm lại.') }, 45_000)
     return () => clearTimeout(timer)
   }, [busy])
 
   async function set(on: boolean) {
-    setFailed(false)
-    setWrong(false)
     const activation = code ?? recall('assistantCode')
     setWaitingFor(on)
     try {
@@ -44,10 +41,10 @@ export function AssistantControl({ room, hostKey, accessCode, present, beforeRem
     } catch (error) {
       setWaitingFor(null)
       if (error instanceof ActivationRequired) {
-        setWrong(Boolean(activation))
+        if (activation) toast.error('Mã kích hoạt không đúng.')
         setCode('')
         remember('assistantCode', '')
-      } else setFailed(true)
+      } else toast.error('Chưa làm được. Đợi một lát rồi bấm lại.')
     }
   }
 
@@ -68,7 +65,6 @@ export function AssistantControl({ room, hostKey, accessCode, present, beforeRem
         <form className="activation" onSubmit={activate}>
           <input type="password" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Mã kích hoạt trợ lý" aria-label="Mã kích hoạt trợ lý" required autoFocus autoComplete="off" />
           <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Đang vào…' : 'Kích hoạt'}</button>
-          {wrong && <p role="alert" className="error">Mã không đúng.</p>}
         </form>
       ) : (
         <button type="button" className="btn btn-primary" onClick={() => void set(true)} disabled={busy}>
@@ -76,7 +72,6 @@ export function AssistantControl({ room, hostKey, accessCode, present, beforeRem
           {busy ? 'Trợ lý đang vào…' : 'Mời trợ lý vào phòng'}
         </button>
       )}
-      {failed && <p role="alert" className="error">Chưa làm được. Đợi một lát rồi bấm lại.</p>}
     </div>
   )
 }

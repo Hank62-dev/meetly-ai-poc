@@ -1,3 +1,4 @@
+import { toast } from '@/shared/lib/toast'
 import { createLocalVideoTrack, Room, type LocalVideoTrack } from 'livekit-client'
 import { Mic, MicOff, Video, VideoOff } from '@/shared/ui/icons'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
@@ -15,7 +16,6 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
   const [code, setCode] = useState(() => recall('code'))
   const [audio, setAudio] = useState(() => recall('mic') !== 'off')
   const [video, setVideo] = useState(() => recall('camera') !== 'off')
-  const [error, setError] = useState('')
   const [joining, setJoining] = useState(false)
 
   const [micId, setMicId] = useState(() => recall('micId'))
@@ -33,7 +33,6 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    setError('')
     setJoining(true)
     try {
       const connection = await requestToken(room, name, code, hostKeyOf(room))
@@ -45,7 +44,7 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
       remember('cameraId', cameraId)
       onJoin({ ...connection, audio, video, micId, cameraId, accessCode: code })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Không vào được phòng.')
+      toast.error(e instanceof Error ? e.message : 'Không vào được phòng.')
       setJoining(false)
     }
   }
@@ -80,7 +79,6 @@ export function Lobby({ room, onJoin }: { room: string; onJoin: (session: Sessio
             <input type="password" value={code} onChange={(e) => setCode(e.target.value)} required />
           </label>
         )}
-        {error && <p role="alert" className="error">{error}</p>}
         <button type="submit" className="btn btn-primary btn-lg" disabled={joining}>
           {joining ? 'Đang vào phòng…' : 'Vào phòng'}
         </button>

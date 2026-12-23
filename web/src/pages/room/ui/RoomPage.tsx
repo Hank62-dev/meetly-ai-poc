@@ -1,7 +1,7 @@
+import { toast } from '@/shared/lib/toast'
 import { LiveKitRoom, RoomAudioRenderer, useRoomContext } from '@livekit/components-react'
-import { X } from '@/shared/ui/icons'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { DisconnectReason, VideoPresets } from 'livekit-client'
 import { RaisedHands } from '@/features/raise-hand'
 import { hostKeyOf, roomExists } from '@/entities/room'
@@ -18,10 +18,16 @@ const DEVICE_ERROR = 'Không dùng được mic hoặc camera. Kiểm tra quyề
 
 const NO_ROOM = 'Không có phòng này. Kiểm tra lại mã hoặc xin liên kết mới.'
 
+function NoRoom() {
+  // id cố định để StrictMode chạy hai lần cũng chỉ ra một toast.
+  useEffect(() => void toast.error(NO_ROOM, { id: 'no-room' }), [])
+  return <Navigate to="/" replace />
+}
+
 export function RoomPage() {
   const { room = '' } = useParams()
   const code = room.toLowerCase()
-  if (!isRoomCode(code)) return <Navigate to="/" replace state={{ notice: NO_ROOM }} />
+  if (!isRoomCode(code)) return <NoRoom />
   if (code !== room) return <Navigate to={`/room/${code}`} replace />
   return <Meeting key={room} room={room} />
 }
@@ -31,15 +37,20 @@ function Meeting({ room }: { room: string }) {
   // Màn hẹp thì ưu tiên video, khung bên mở khi cần.
   const [panelOpen, setPanelOpen] = useState(() => !window.matchMedia('(max-width: 860px)').matches)
   const [unread, setUnread] = useState(false)
-  const [error, setError] = useState('')
   const [hasContent, setHasContent] = useState(false)
   const navigate = useNavigate()
   const [layout, setLayout] = useLayoutPrefs()
+  // Lỗi trong phòng ở lại tới khi người dùng đóng, hoặc khi rời trang.
+  const showError = (message: string) =>
+    toast.error(message, { id: 'room', duration: Infinity, action: { label: 'Về trang đầu', onClick: () => navigate('/') } })
+  useEffect(() => () => void toast.dismiss('room'), [])
 
   useEffect(() => {
     let left = false
     void roomExists(room).then((exists) => {
-      if (!exists && !left) navigate('/', { replace: true, state: { notice: NO_ROOM } })
+      if (exists || left) return
+      toast.error(NO_ROOM, { id: 'no-room' })
+      navigate('/', { replace: true })
     })
     return () => { left = true }
   }, [room, navigate])
@@ -88,12 +99,14 @@ function Meeting({ room }: { room: string }) {
           reason === DisconnectReason.PARTICIPANT_REMOVED ? 'Chủ phòng đã mời bạn ra khỏi phòng.'
           : reason === DisconnectReason.ROOM_DELETED ? 'Cuộc họp đã kết thúc.'
           : undefined
-        navigate('/', { replace: true, state: { notice } })
+        if (notice) toast.info(notice, { id: 'left-room', duration: 8000 })
+        navigate('/', { replace: true })
       }}
       // Lỗi mic, camera là DOMException; còn lại là lỗi kết nối.
-      onError={(e) => setError(e instanceof DOMException ? DEVICE_ERROR : `Lỗi kết nối: ${e.message}`)}
+      // SDK báo "lỗi" cả khi chính mình ngắt kết nối (rời phòng, phòng kết thúc): không phải lỗi.
+      onError={(e) => !e.message.includes('Client initiated disconnect') && showError(e instanceof DOMException ? DEVICE_ERROR : `Lỗi kết nối: ${e.message}`)}
       // Chia sẻ màn hình bị từ chối thì không có kind, không phải lỗi mic hay camera.
-      onMediaDeviceFailure={(_, kind) => kind && setError(DEVICE_ERROR)}
+      onMediaDeviceFailure={(_, kind) => kind && showError(DEVICE_ERROR)}
     >
       <AppHeader>
         <RaisedHands />
@@ -104,15 +117,6 @@ function Meeting({ room }: { room: string }) {
         <LayoutButton prefs={layout} onChange={setLayout} />
         <InviteButton room={room} />
       </AppHeader>
-      {error && (
-        <p role="alert" className="room-error">
-          <span>{error}</span>
-          <Link to="/">Về trang đầu</Link>
-          <button type="button" onClick={() => setError('')} aria-label="Đóng thông báo">
-            <X aria-hidden="true" />
-          </button>
-        </p>
-      )}
       <div className="room-body">
         <div className="room-main">
           <VideoStage prefs={layout} />

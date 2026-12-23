@@ -1,3 +1,4 @@
+import { toast } from '@/shared/lib/toast'
 import { useIsMuted } from '@livekit/components-react'
 import { HAND_ATTRIBUTE } from '@poc/protocol'
 import { Track, type Participant } from 'livekit-client'
@@ -12,13 +13,11 @@ export function PersonActions({ access, person }: { access: HostAccess; person: 
   const sharing = person.getTrackPublication(Track.Source.ScreenShare) !== undefined
   const hand = Boolean(person.attributes[HAND_ATTRIBUTE])
   const [confirming, setConfirming] = useState(false)
-  const [failed, setFailed] = useState(false)
   const name = person.name || person.identity
 
   async function run(action: HostAction) {
-    setFailed(false)
     setConfirming(false)
-    await moderate(access, action, person.identity).catch(() => setFailed(true))
+    await moderate(access, action, person.identity).catch(() => toast.error('Chưa làm được. Đợi một lát rồi thử lại.'))
   }
 
   return (
@@ -31,7 +30,6 @@ export function PersonActions({ access, person }: { access: HostAccess; person: 
         <UserMinus aria-hidden="true" />
         {confirming ? 'Bấm lần nữa để mời ra' : 'Mời ra'}
       </button>
-      {failed && <span role="alert" className="error">Chưa làm được.</span>}
     </div>
   )
 }

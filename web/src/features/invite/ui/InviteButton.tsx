@@ -1,3 +1,4 @@
+import { toast } from '@/shared/lib/toast'
 import { Check, Link2 } from '@/shared/ui/icons'
 import { useEffect, useState } from 'react'
 
@@ -21,6 +22,7 @@ export function InviteButton({ room }: { room: string }) {
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
+      toast.success('Đã sao chép liên kết mời')
       setBlocked('')
     } catch {
       setBlocked(url)
@@ -32,7 +34,7 @@ export function InviteButton({ room }: { room: string }) {
       <button type="button" className="btn btn-outline invite" onClick={invite} title="Sao chép liên kết mời">
         {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
         <span className="room-code">{room}</span>
-        <span className="sr-only" role="status">{copied ? 'Đã sao chép liên kết mời' : 'Sao chép liên kết mời'}</span>
+        <span className="sr-only">Sao chép liên kết mời</span>
       </button>
       {blocked && (
         <div className="card invite-fallback" role="alert">

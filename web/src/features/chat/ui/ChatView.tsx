@@ -1,6 +1,7 @@
+import { toast } from '@/shared/lib/toast'
 import type { ReceivedChatMessage } from '@livekit/components-react'
 import { MessageSquare, SendHorizontal } from '@/shared/ui/icons'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, type FormEvent } from 'react'
 
 const time = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' })
 
@@ -12,7 +13,6 @@ type Props = {
 }
 
 export function ChatView({ messages, send, draft: text, onDraft: setText }: Props) {
-  const [failed, setFailed] = useState(false)
   const list = useRef<HTMLOListElement>(null)
 
   useEffect(() => {
@@ -24,12 +24,11 @@ export function ChatView({ messages, send, draft: text, onDraft: setText }: Prop
     const message = text.trim()
     if (!message) return
     setText('')
-    setFailed(false)
     try {
       await send(message)
     } catch {
       setText(message)
-      setFailed(true)
+      toast.error('Chưa gửi được tin nhắn. Thử gửi lại.')
     }
   }
 
@@ -56,7 +55,6 @@ export function ChatView({ messages, send, draft: text, onDraft: setText }: Prop
           })}
         </ol>
       )}
-      {failed && <p className="panel-warning" role="alert">Chưa gửi được tin nhắn. Thử gửi lại.</p>}
       <form className="chat-form" onSubmit={submit}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Nhắn tin…" aria-label="Tin nhắn" maxLength={1000} />
         <button type="submit" className="btn btn-primary btn-icon" disabled={!text.trim()} aria-label="Gửi">
