@@ -16,6 +16,8 @@ services:
         value: https://meetly-ai-poc.vercel.app
       - key: ACCESS_CODE
         sync: false
+      - key: ASSISTANT_CODE
+        sync: false
       - key: LIVEKIT_URL
         sync: false
       - key: LIVEKIT_API_KEY

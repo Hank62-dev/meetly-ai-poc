@@ -18,7 +18,7 @@ public sealed class AgentEndpointTests
         public Task RemoveAsync(string room, string agentName) { Calls.Add($"remove {room} {agentName}"); return Task.CompletedTask; }
     }
 
-    private static (HttpClient Client, FakeAgents Agents) Create(string? accessCode = null)
+    private static (HttpClient Client, FakeAgents Agents) Create(string? accessCode = null, string? assistantCode = null)
     {
         var agents = new FakeAgents();
         var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
@@ -28,6 +28,7 @@ public sealed class AgentEndpointTests
             b.UseSetting("LIVEKIT_API_KEY", "APItest");
             b.UseSetting("LIVEKIT_API_SECRET", "test-secret-that-is-at-least-32-bytes-long");
             if (accessCode is not null) b.UseSetting("ACCESS_CODE", accessCode);
+            if (assistantCode is not null) b.UseSetting("ASSISTANT_CODE", assistantCode);
             b.ConfigureTestServices(s => s.AddSingleton<IAgentControl>(agents));
         });
         return (factory.CreateClient(), agents);
@@ -65,6 +66,22 @@ public sealed class AgentEndpointTests
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         }
         Assert.Empty(agents.Calls);
+    }
+
+    [Fact]
+    public async Task Inviting_needs_the_activation_code_but_removing_does_not()
+    {
+        var (client, agents) = Create(assistantCode: "kich-hoat");
+        var (room, hostKey) = await NewRoom(client);
+        Task<HttpResponseMessage> Send(bool on, string? assistantCode) =>
+            client.PostAsJsonAsync("/api/agent", new { room, hostKey, on, assistantCode });
+
+        Assert.Equal(HttpStatusCode.PreconditionRequired, (await Send(true, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.PreconditionRequired, (await Send(true, "sai")).StatusCode);
+        Assert.Empty(agents.Calls);
+        Assert.Equal(HttpStatusCode.NoContent, (await Send(true, "kich-hoat")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Send(false, null)).StatusCode);
+        Assert.Equal(2, agents.Calls.Count);
     }
 
     [Fact]

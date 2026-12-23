@@ -3,7 +3,7 @@ using Poc.Api.Features.Token;
 
 namespace Poc.Api.Features.Agent;
 
-public sealed record AgentRequest(string? Room, string? HostKey, bool On, string? AccessCode = null);
+public sealed record AgentRequest(string? Room, string? HostKey, bool On, string? AccessCode = null, string? AssistantCode = null);
 
 public static class AgentEndpoint
 {
@@ -23,7 +23,11 @@ public static class AgentEndpoint
             return Results.Problem("Mã truy cập không đúng.", statusCode: StatusCodes.Status401Unauthorized);
         var room = request.Room ?? "";
         if (!HostKey.Matches(request.HostKey, HostKey.For(room, liveKit.ApiSecret)))
-            return Results.Problem("Chỉ chủ tọa mới bật được trợ lý.", statusCode: StatusCodes.Status403Forbidden);
+            return Results.Problem("Chỉ chủ phòng mới bật được trợ lý.", statusCode: StatusCodes.Status403Forbidden);
+
+        // Trợ lý tốn quota nên có mã riêng; mời ra thì không cần.
+        if (request.On && config["ASSISTANT_CODE"] is { Length: > 0 } activation && !HostKey.Matches(request.AssistantCode, activation))
+            return Results.Problem("Cần đúng mã kích hoạt trợ lý.", statusCode: StatusCodes.Status428PreconditionRequired);
 
         var name = config["AGENT_NAME"] is { Length: > 0 } configured ? configured : DefaultAgentName;
         try
