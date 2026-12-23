@@ -8,7 +8,12 @@ export const summarySchema = z.object({
   v: z.literal(1),
   generatedAt: z.number(),
   keyPoints: z.array(z.string()),
-  actionItems: z.array(z.object({ assignee: z.string().nullable(), task: z.string() })),
+  actionItems: z.array(z.object({
+    assignee: z.string().nullable(),
+    task: z.string(),
+    /** Người được giao đã bấm nhận hay báo không phải của mình. */
+    response: z.object({ name: z.string(), accepted: z.boolean() }).optional(),
+  })),
   upToSegmentId: z.string(),
 });
 export type Summary = z.infer<typeof summarySchema>;

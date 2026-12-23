@@ -20,6 +20,9 @@ export function keepKnownAssignees(draft: SummaryDraft, mentioned: string): Summ
 
 export function toMarkdown(summary: Summary): string {
   const points = summary.keyPoints.map((p) => `- ${p}`);
-  const actions = summary.actionItems.map((a) => `- [ ] ${a.assignee ? `${a.assignee}: ` : ''}${a.task}`);
+  const actions = summary.actionItems.map((a) => {
+    const status = a.response ? ` (${a.response.name} ${a.response.accepted ? 'đã nhận' : 'báo không phải việc của mình'})` : '';
+    return `- [${a.response?.accepted ? 'x' : ' '}] ${a.assignee ? `${a.assignee}: ` : ''}${a.task}${status}`;
+  });
   return ['# Tóm tắt cuộc họp', '', '## Ý chính', ...points, '', '## Việc cần làm', ...(actions.length ? actions : ['Không có.']), ''].join('\n');
 }

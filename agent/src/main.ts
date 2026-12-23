@@ -17,7 +17,15 @@ import {
   ACK_TOPIC,
   AGENT_NAME,
   CAPTIONS_ATTRIBUTE,
+  CONFUSED_TOPIC,
+  EXPLAIN_RPC,
+  explainRequestSchema,
+  HISTORY_RPC,
+  HISTORY_TOPIC,
   parseAck,
+  parseWith,
+  RESPOND_RPC,
+  respondRequestSchema,
   STT_STATUS_ATTRIBUTE,
   SUMMARIZE_RPC,
   SUMMARY_TOPIC,
@@ -27,9 +35,11 @@ import {
 } from '@poc/protocol';
 import { Captioner } from './application/captioner.ts';
 import { MeetingMetrics } from './application/meetingMetrics.ts';
+import { MeetingRecord } from './application/meetingRecord.ts';
 import { SummaryKeeper } from './application/summaryKeeper.ts';
 import { TranslationQueue } from './application/translationQueue.ts';
 import { toMarkdown } from './domain/summaryRules.ts';
+import { createGeminiExplainer } from './infrastructure/geminiExplainer.ts';
 import { createGeminiSummarizer } from './infrastructure/geminiSummarizer.ts';
 import { saveOutput } from './infrastructure/outputFile.ts';
 import { createGeminiTranslator } from './infrastructure/geminiTranslator.ts';
@@ -45,8 +55,9 @@ export default defineAgent({
     const provider = sttProvider(process.env.STT_PROVIDER);
     logger.info(`STT: ${provider}`);
     const metrics = new MeetingMetrics();
-    const translations = createTranslations(ctx, metrics, report);
-    const summaries = createSummaries(ctx, metrics, report);
+    const record = createRecord(metrics);
+    const translations = createTranslations(ctx, metrics, record, report);
+    const summaries = createSummaries(ctx, metrics, record, report);
     let open = 0;
     const captioner = new Captioner({
       openStt: () => {
@@ -69,7 +80,10 @@ export default defineAgent({
       },
       publish: async (transcript, spokeUntil) => {
         // Ghi trước khi gửi: lúc phòng đóng không gửi được nữa nhưng vẫn cần cho bản tóm tắt cuối.
-        if (transcript.isFinal) summaries?.add(transcript);
+        if (transcript.isFinal) {
+          summaries?.add(transcript);
+          record.addLine(transcript);
+        }
         await ctx.room.localParticipant?.sendText(JSON.stringify(transcript), { topic: TRANSCRIPT_TOPIC });
         if (transcript.isFinal) metrics.captionSent(transcript.segmentId, spokeUntil);
         // Câu gốc đã đi trước, bản dịch gửi sau theo segmentId.
@@ -137,7 +151,7 @@ export default defineAgent({
         saveOutput(room, extension, content)
           .then((path) => logger.info(`Đã ghi: ${path}`))
           .catch((error) => report('Không ghi được file', error));
-      if (summary) await save('md', toMarkdown(summary));
+      if (summary) await save('md', toMarkdown(record.setSummary(summary)));
       const measured = JSON.stringify({ room, stt: provider, ...metrics.report() });
       logger.info(`METRICS ${measured}`);
       await save('json', measured);
@@ -152,6 +166,7 @@ export default defineAgent({
     await ctx.connect(undefined, AutoSubscribe.SUBSCRIBE_NONE);
     // Người vào trước agent không phát sự kiện TrackPublished.
     for (const participant of ctx.room.remoteParticipants.values()) syncAll(participant);
+    registerAssist(ctx, record, report);
     if (summaries) {
       ctx.room.localParticipant?.registerRpcMethod(SUMMARIZE_RPC, ({ payload }) => summaries.request(payload === 'final'));
       timer = setInterval(() => void summaries.periodic(), SUMMARY_EVERY_MS);
@@ -159,7 +174,50 @@ export default defineAgent({
   },
 });
 
-function createSummaries(ctx: JobContext, metrics: MeetingMetrics, report: (message: string, error?: unknown) => void) {
+function createRecord(metrics: MeetingMetrics) {
+  const { GEMINI_API_KEY, GEMINI_TRANSLATE_MODEL, GEMINI_TRANSLATE_FALLBACK_MODEL } = process.env;
+  if (!GEMINI_API_KEY) return new MeetingRecord(null);
+  const models = [GEMINI_TRANSLATE_MODEL || 'gemini-3.1-flash-lite', GEMINI_TRANSLATE_FALLBACK_MODEL || 'gemini-3.5-flash-lite'];
+  return new MeetingRecord(createGeminiExplainer(new GoogleGenAI({ apiKey: GEMINI_API_KEY }), models, metrics.modelCall.bind(metrics)));
+}
+
+/** Lấy lại phần đã nói, hỏi "chưa hiểu" và chốt việc. Người gọi chỉ là người trong phòng này. */
+function registerAssist(ctx: JobContext, record: MeetingRecord, report: (message: string, error?: unknown) => void) {
+  const agent = ctx.room.localParticipant;
+  if (!agent) return;
+  const send = (value: unknown, topic: string, to: string[]) =>
+    agent.sendText(JSON.stringify(value), { topic, destinationIdentities: to });
+
+  agent.registerRpcMethod(HISTORY_RPC, async ({ callerIdentity }) => {
+    await send(record.history(), HISTORY_TOPIC, [callerIdentity]);
+    return 'ok';
+  });
+
+  agent.registerRpcMethod(EXPLAIN_RPC, async ({ callerIdentity, payload }) => {
+    const request = parseWith(explainRequestSchema, payload);
+    const answer = request && await record.explain(request.segmentId, request.lang, callerIdentity).catch((error) => {
+      report('Không giải thích được', error);
+      return null;
+    });
+    if (answer?.isNew) {
+      const { segmentId, text, speakerIdentity } = answer.line;
+      void send({ v: 1, segmentId, text, count: answer.count }, CONFUSED_TOPIC, [speakerIdentity])
+        .catch((error) => report('Không báo được người nói', error));
+    }
+    return JSON.stringify({ text: answer?.text ?? null });
+  });
+
+  agent.registerRpcMethod(RESPOND_RPC, async ({ callerIdentity, payload }) => {
+    const request = parseWith(respondRequestSchema, payload);
+    const name = ctx.room.remoteParticipants.get(callerIdentity)?.name;
+    const summary = request && name ? record.respond(request.task, name, request.accepted) : null;
+    if (!summary) return 'refused';
+    await agent.sendText(JSON.stringify(summary), { topic: SUMMARY_TOPIC });
+    return 'ok';
+  });
+}
+
+function createSummaries(ctx: JobContext, metrics: MeetingMetrics, record: MeetingRecord, report: (message: string, error?: unknown) => void) {
   const { GEMINI_API_KEY, GEMINI_SUMMARY_MODEL, GEMINI_TRANSLATE_MODEL, GEMINI_TRANSLATE_FALLBACK_MODEL } = process.env;
   if (!GEMINI_API_KEY) return null;
   const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
@@ -171,14 +229,15 @@ function createSummaries(ctx: JobContext, metrics: MeetingMetrics, report: (mess
     // Phải xong trước khi agent bị tắt (60 giây).
     final: createGeminiSummarizer(ai, [GEMINI_SUMMARY_MODEL || 'gemini-3.8-flash', lite[0]!], 20_000, onCall),
     publish: async (summary) => {
+      const current = record.setSummary(summary);
       if (!ctx.room.isConnected) return; // bản cuối: phòng đã đóng, chỉ còn ghi ra
-      await ctx.room.localParticipant?.sendText(JSON.stringify(summary), { topic: SUMMARY_TOPIC });
+      await ctx.room.localParticipant?.sendText(JSON.stringify(current), { topic: SUMMARY_TOPIC });
     },
     log: report,
   });
 }
 
-function createTranslations(ctx: JobContext, metrics: MeetingMetrics, report: (message: string, error?: unknown) => void) {
+function createTranslations(ctx: JobContext, metrics: MeetingMetrics, record: MeetingRecord, report: (message: string, error?: unknown) => void) {
   const { GEMINI_API_KEY, GEMINI_TRANSLATE_MODEL, GEMINI_TRANSLATE_FALLBACK_MODEL } = process.env;
   if (!GEMINI_API_KEY) {
     report('Thiếu GEMINI_API_KEY, tắt dịch');
@@ -194,6 +253,7 @@ function createTranslations(ctx: JobContext, metrics: MeetingMetrics, report: (m
         .filter((p) => p.attributes[TRANSLATE_ATTRIBUTE] === lang)
         .map((p) => p.identity),
     publish: async (translation, to) => {
+      record.addTranslation(translation);
       await ctx.room.localParticipant?.sendText(JSON.stringify(translation), {
         topic: TRANSLATION_TOPIC,
         destinationIdentities: to,

@@ -1,7 +1,7 @@
 import type { Ack } from '@poc/protocol';
 
 export type ModelCall = {
-  purpose: 'translate' | 'summary';
+  purpose: 'translate' | 'summary' | 'explain';
   model: string;
   ok: boolean;
   inputTokens?: number;
