@@ -2,7 +2,8 @@ import { useConnectionState, useLocalParticipant, useParticipantAttribute } from
 import { FILTER_ATTRIBUTE } from '@poc/protocol'
 import { ConnectionState } from 'livekit-client'
 import { ImagePlus, WandSparkles, X } from '@/shared/ui/icons'
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
+import type { FrameOverlay } from '@/shared/lib/frameOverlay'
 import { recall, remember } from '@/shared/lib/storage'
 import { FILTERS } from '../model/filters'
 import { useBackground } from '../model/useBackground'
@@ -16,9 +17,10 @@ const BACKGROUNDS = [
   { id: '/backgrounds/meetly.jpg', label: 'Meetly' },
 ]
 
-export function EffectsButton() {
+/** `children`: phần cài đặt của lớp phủ, do tầng trên ghép vào. */
+export function EffectsButton({ overlay, onOverlayError, children }: { overlay: FrameOverlay | null; onOverlayError: () => void; children?: ReactNode }) {
   const { localParticipant } = useLocalParticipant()
-  const { background, setBackground, status, cameraOn } = useBackground()
+  const { background, setBackground, status, cameraOn } = useBackground(overlay, onOverlayError)
   const filter = useParticipantAttribute(FILTER_ATTRIBUTE, { participant: localParticipant }) ?? ''
   const connected = useConnectionState() === ConnectionState.Connected
   const [custom, setCustom] = useState('')
@@ -45,7 +47,7 @@ export function EffectsButton() {
 
   return (
     <>
-      <button type="button" className={background !== 'none' || filter ? 'round round-active' : 'round'} popoverTarget="effects" aria-label="Nền và bộ lọc" title="Nền và bộ lọc">
+      <button type="button" className={background !== 'none' || filter || overlay ? 'round round-active' : 'round'} popoverTarget="effects" aria-label="Nền và bộ lọc" title="Nền và bộ lọc">
         <WandSparkles aria-hidden="true" />
       </button>
       <div id="effects" popover="auto" className="card popover effects">
@@ -92,6 +94,7 @@ export function EffectsButton() {
             ))}
           </div>
         </fieldset>
+        {children}
       </div>
     </>
   )

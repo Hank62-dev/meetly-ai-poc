@@ -7,6 +7,7 @@ import { ShareScreenButton } from '@/features/share-screen'
 import { CaptioningButton } from '@/features/toggle-captioning'
 import { EffectsButton } from '@/features/video-effects'
 import { useState } from 'react'
+import { ReactionCamSettings, useReactionCam } from '@/features/reaction-cam'
 import { useShortcut } from '@/shared/lib/useShortcut'
 import { LeaveButton } from './LeaveButton'
 
@@ -15,6 +16,7 @@ type Props = { panelOpen: boolean; unread: boolean; onTogglePanel: () => void; c
 export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave, onEndForAll, pendingTasks }: Props) {
   useShortcut('b', onTogglePanel)
   const [more, setMore] = useState(false)
+  const cam = useReactionCam()
 
   return (
     <div className="control-bar">
@@ -28,7 +30,9 @@ export function ControlBar({ panelOpen, unread, onTogglePanel, confirmLeave, onE
         <ShareScreenButton />
         <ReactionButton />
         <RaiseHandButton />
-        <EffectsButton />
+        <EffectsButton overlay={cam.overlay} onOverlayError={cam.fail}>
+          <ReactionCamSettings cam={cam} />
+        </EffectsButton>
       </div>
       <button type="button" className={more ? 'round round-active more-toggle' : 'round more-toggle'} onClick={() => setMore(!more)} aria-expanded={more} aria-label="Thêm">
         <More aria-hidden="true" />
