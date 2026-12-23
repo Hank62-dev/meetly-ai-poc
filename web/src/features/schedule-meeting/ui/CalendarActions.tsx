@@ -4,6 +4,7 @@ import { downloadIcs, googleCalendarUrl, roomLink, type Meeting } from '@/entiti
 
 export function CalendarActions({ meeting }: { meeting: Meeting }) {
   const [copied, setCopied] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const { startsAt } = meeting
 
   async function copy() {
@@ -11,12 +12,13 @@ export function CalendarActions({ meeting }: { meeting: Meeting }) {
       await navigator.clipboard.writeText(roomLink(meeting.room))
       setCopied(true)
     } catch {
-      window.prompt('Chép liên kết mời:', roomLink(meeting.room))
+      setBlocked(true)
     }
   }
 
   return (
     <div className="calendar-actions">
+      {blocked && <input readOnly value={roomLink(meeting.room)} aria-label="Liên kết mời để chép tay" onFocus={(e) => e.target.select()} autoFocus />}
       <button type="button" className="btn btn-outline" onClick={() => void copy()}>
         {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         {copied ? 'Đã chép' : 'Chép liên kết'}

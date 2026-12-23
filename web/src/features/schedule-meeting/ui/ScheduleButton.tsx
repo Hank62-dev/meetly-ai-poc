@@ -2,20 +2,23 @@ import { CalendarClock } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { roomLink, saveMeeting, type Meeting } from '@/entities/meeting'
 import { createRoom, keepHostKey } from '@/entities/room'
+import { DateTimePicker } from '@/shared/ui/DateTimePicker'
 import { CalendarActions } from './CalendarActions'
 
 /** Tạo sẵn phòng để họp sau: có hoặc không đặt giờ. */
 export function ScheduleButton() {
   const dialog = useRef<HTMLDialogElement>(null)
   const [title, setTitle] = useState('')
-  const [when, setWhen] = useState('')
+  const [startsAt, setStartsAt] = useState<number | null>(null)
+  const [timed, setTimed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [created, setCreated] = useState<Meeting | null>(null)
 
   function open() {
     setTitle('')
-    setWhen('')
+    setStartsAt(null)
+    setTimed(false)
     setError('')
     setCreated(null)
     dialog.current?.showModal()
@@ -28,7 +31,7 @@ export function ScheduleButton() {
     try {
       const { room, hostKey } = await createRoom()
       keepHostKey(room, hostKey)
-      const meeting = { room, title: title.trim() || 'Cuộc họp Meetly', startsAt: when ? new Date(when).getTime() : null }
+      const meeting = { room, title: title.trim() || 'Cuộc họp Meetly', startsAt: timed ? startsAt : null }
       saveMeeting(meeting)
       setCreated(meeting)
     } catch (e) {
@@ -57,12 +60,13 @@ export function ScheduleButton() {
               Tên cuộc họp
               <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Họp nhóm thứ Hai" />
             </label>
-            <label>
-              Thời gian (bỏ trống nếu chưa hẹn)
-              <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+            <label className="check">
+              <input type="checkbox" checked={timed} onChange={(e) => { setTimed(e.target.checked); setStartsAt(null) }} />
+              Hẹn ngày giờ
             </label>
+            {timed && <DateTimePicker value={startsAt} onChange={setStartsAt} />}
             {error && <p role="alert" className="error">{error}</p>}
-            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Đang tạo…' : 'Tạo liên kết'}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy || (timed && startsAt === null)}>{busy ? 'Đang tạo…' : 'Tạo liên kết'}</button>
           </form>
         )}
         <button type="button" className="btn btn-ghost" onClick={() => dialog.current?.close()}>Đóng</button>

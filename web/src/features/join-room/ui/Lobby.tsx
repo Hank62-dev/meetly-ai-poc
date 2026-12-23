@@ -5,6 +5,7 @@ import { titleOf } from '@/entities/meeting'
 import { hostKeyOf } from '@/entities/room'
 import { IS_DEPLOYED } from '@/shared/config/api'
 import { recall, remember } from '@/shared/lib/storage'
+import { Select } from '@/shared/ui/Select'
 import { requestToken, wakeApi } from '../api/requestToken'
 import { MAX_NAME_LENGTH, type Session } from '../model/connection'
 import { MicLevel } from './MicLevel'
@@ -101,13 +102,15 @@ function DeviceSwitch({ on, onToggle, label, icon: Icon }: { on: boolean; onTogg
 }
 
 function DevicePicker({ label, devices, value, onChange }: { label: string; devices: MediaDeviceInfo[]; value: string; onChange: (id: string) => void }) {
-  if (devices.length < 2) return null
-  return (
-    <select aria-label={`Chọn ${label.toLowerCase()}`} value={value} onChange={(e) => onChange(e.target.value)}>
-      {!devices.some((d) => d.deviceId === value) && <option value={value}>{label} mặc định</option>}
-      {devices.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || label}</option>)}
-    </select>
-  )
+  // Chrome thêm hai mục "Default", "Communications" trỏ vào cùng thiết bị thật: gộp lại.
+  const real = devices.filter((d) => d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
+  if (!real.length) return null
+  const options = [
+    { value: '', label: `${label} mặc định` },
+    // Bỏ mã phần cứng kiểu (04f2:b6dd) ở đuôi tên.
+    ...real.map((d) => ({ value: d.deviceId, label: d.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '') || label })),
+  ]
+  return <Select label={`Chọn ${label.toLowerCase()}`} options={options} value={value} onChange={onChange} />
 }
 
 type PreviewProps = { enabled: boolean; name: string; deviceId: string; onReady: () => void }
