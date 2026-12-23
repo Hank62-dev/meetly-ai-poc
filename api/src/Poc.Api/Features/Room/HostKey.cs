@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Poc.Api.Features.Room;
 
-/// <summary>Chìa khóa chủ tọa suy ra từ mã phòng và secret, nên không cần database.</summary>
+/// <summary>Chìa khóa chủ phòng suy ra từ mã phòng và secret, nên không cần database.</summary>
 public static class HostKey
 {
     public static string For(string room, string secret) =>

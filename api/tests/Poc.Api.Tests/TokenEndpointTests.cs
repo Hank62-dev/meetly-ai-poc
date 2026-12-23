@@ -9,6 +9,8 @@ namespace Poc.Api.Tests;
 
 public sealed class TokenEndpointTests
 {
+    private static readonly string Room = Poc.Api.Features.Room.RoomCode.Sign("hopnhom", "test-secret-that-is-at-least-32-bytes-long");
+
     private static HttpClient CreateClient(params (string Key, string Value)[] settings)
     {
         var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
@@ -36,7 +38,7 @@ public sealed class TokenEndpointTests
     [Fact]
     public async Task Issues_a_one_hour_token_limited_to_the_requested_room()
     {
-        var response = await Request(CreateClient(), "hop-nhom", "  Hằng Nguyễn  ");
+        var response = await Request(CreateClient(), Room, "  Hằng Nguyễn  ");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -46,7 +48,7 @@ public sealed class TokenEndpointTests
         Assert.Equal("Hằng Nguyễn", claims.GetProperty("name").GetString());
         Assert.Equal(body.GetProperty("identity").GetString(), claims.GetProperty("sub").GetString());
         var video = claims.GetProperty("video");
-        Assert.Equal("hop-nhom", video.GetProperty("room").GetString());
+        Assert.Equal(Room, video.GetProperty("room").GetString());
         Assert.True(video.GetProperty("roomJoin").GetBoolean());
         Assert.True(video.GetProperty("canUpdateOwnMetadata").GetBoolean());
         Assert.False(video.TryGetProperty("roomAdmin", out var admin) && admin.GetBoolean());
@@ -57,7 +59,7 @@ public sealed class TokenEndpointTests
     [Fact]
     public async Task Does_not_bring_the_agent_in_by_itself()
     {
-        var body = await (await Request(CreateClient(), "hop-nhom", "An")).Content.ReadFromJsonAsync<JsonElement>();
+        var body = await (await Request(CreateClient(), Room, "An")).Content.ReadFromJsonAsync<JsonElement>();
 
         Assert.False(Claims(body.GetProperty("token").GetString()!).TryGetProperty("roomConfig", out _));
     }
@@ -70,7 +72,7 @@ public sealed class TokenEndpointTests
     {
         var client = CreateClient(("ACCESS_CODE", "ma-dung"));
 
-        var response = await client.PostAsJsonAsync("/api/token", new { room = "hop-nhom", displayName = "An", accessCode });
+        var response = await client.PostAsJsonAsync("/api/token", new { room = Room, displayName = "An", accessCode });
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -81,7 +83,7 @@ public sealed class TokenEndpointTests
         var client = CreateClient(("ACCESS_CODE", "ma-dung"));
 
         var response = await client.PostAsJsonAsync(
-            "/api/token", new { room = "hop-nhom", displayName = "An", accessCode = "ma-dung" });
+            "/api/token", new { room = Room, displayName = "An", accessCode = "ma-dung" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -114,17 +116,42 @@ public sealed class TokenEndpointTests
     public async Task Gives_two_people_with_the_same_name_different_identities()
     {
         var client = CreateClient();
-        var first = await (await Request(client, "hop-nhom", "An")).Content.ReadFromJsonAsync<JsonElement>();
-        var second = await (await Request(client, "hop-nhom", "An")).Content.ReadFromJsonAsync<JsonElement>();
+        var first = await (await Request(client, Room, "An")).Content.ReadFromJsonAsync<JsonElement>();
+        var second = await (await Request(client, Room, "An")).Content.ReadFromJsonAsync<JsonElement>();
 
         Assert.NotEqual(first.GetProperty("identity").GetString(), second.GetProperty("identity").GetString());
     }
 
     [Theory]
-    [InlineData(null, "An", "room")]
-    [InlineData("ab", "An", "room")]
-    [InlineData("Phong Hop", "An", "room")]
-    [InlineData("hop-nhom\n", "An", "room")]
+    [InlineData(null)]
+    [InlineData("ab")]
+    [InlineData("Phong Hop")]
+    [InlineData("hop-nhom")]
+    [InlineData("abc-defg-hij")] // đúng dạng nhưng server không cấp
+    public async Task Refuses_a_room_the_server_never_issued(string? room)
+    {
+        var response = await Request(CreateClient(), room, "An");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Recognises_the_codes_it_created_and_nothing_else()
+    {
+        var client = CreateClient();
+        var created = await (await client.PostAsync("/api/rooms", null)).Content.ReadFromJsonAsync<JsonElement>();
+        var code = created.GetProperty("room").GetString()!;
+        var changed = (code[0] == 'a' ? "b" : "a") + code[1..];
+        async Task<bool> Exists(string room) =>
+            (await client.GetFromJsonAsync<JsonElement>($"/api/rooms/{room}")).GetProperty("exists").GetBoolean();
+
+        Assert.True(await Exists(code));
+        Assert.False(await Exists(changed));
+        Assert.False(await Exists(code.ToUpperInvariant()));
+        Assert.Equal(HttpStatusCode.OK, (await Request(client, code, "An")).StatusCode);
+    }
+
+    [Theory]
     [InlineData("hop-nhom", null, "displayName")]
     [InlineData("hop-nhom", "   ", "displayName")]
     [InlineData("hop-nhom", "01234567890123456789012345678901234567890", "displayName")]
@@ -145,7 +172,7 @@ public sealed class TokenEndpointTests
         {
             var message = new HttpRequestMessage(HttpMethod.Post, "/api/token")
             {
-                Content = JsonContent.Create(new { room = "hop-nhom", displayName = "An" }),
+                Content = JsonContent.Create(new { room = Room, displayName = "An" }),
             };
             message.Headers.Add("CF-Connecting-IP", ip);
             return client.SendAsync(message);
@@ -162,8 +189,8 @@ public sealed class TokenEndpointTests
     {
         var client = CreateClient();
         for (var i = 0; i < 20; i++)
-            Assert.Equal(HttpStatusCode.OK, (await Request(client, "hop-nhom", "An")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await Request(client, Room, "An")).StatusCode);
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, (await Request(client, "hop-nhom", "An")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Request(client, Room, "An")).StatusCode);
     }
 }

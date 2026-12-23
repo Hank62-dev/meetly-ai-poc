@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using Microsoft.Extensions.Configuration.Memory;
 using Poc.Api;
 using Poc.Api.Features.Agent;
+using Poc.Api.Features.Host;
 using Poc.Api.Features.Room;
 using Poc.Api.Features.Token;
 
@@ -16,6 +17,7 @@ if (builder.Environment.IsDevelopment())
 // Đọc lúc khởi động để thiếu cấu hình thì dừng ngay.
 builder.Services.AddSingleton(sp => LiveKitOptions.From(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<IAgentControl, LiveKitAgentControl>();
+builder.Services.AddSingleton<IRoomModerator, LiveKitRoomModerator>();
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(builder.Configuration["WEB_ORIGIN"] ?? "http://localhost:5173")
@@ -27,6 +29,10 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy(TokenEndpoint.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
         ClientAddress(http),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
+    // Quản lý phòng đông người cần bấm nhiều hơn xin token.
+    o.AddPolicy(HostEndpoint.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
+        ClientAddress(http),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
 });
 
 var app = builder.Build();
@@ -42,6 +48,7 @@ app.UseRateLimiter();
 app.MapTokenEndpoint();
 app.MapRoomEndpoint();
 app.MapAgentEndpoint();
+app.MapHostEndpoint();
 app.MapGet("/healthz", () => Results.Ok());
 
 app.Run();
