@@ -43,7 +43,7 @@ function Meeting({ room }: { room: string }) {
   const [layout, setLayout] = useLayoutPrefs()
   // Lỗi trong phòng ở lại tới khi người dùng đóng, hoặc khi rời trang.
   const showError = (message: string) =>
-    toast.error(message, { id: 'room', duration: Infinity, action: { label: 'Về trang đầu', onClick: () => navigate('/') } })
+    toast.error(message, { id: 'room', duration: Infinity, closeButton: true, action: { label: 'Về trang đầu', onClick: () => navigate('/') } })
   useEffect(() => () => void toast.dismiss('room'), [])
 
   useEffect(() => {
