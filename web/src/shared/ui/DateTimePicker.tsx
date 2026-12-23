@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/shared/ui/icons'
 import { useState } from 'react'
 
 const monthName = new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' })

@@ -1,5 +1,5 @@
 import { useRoomContext } from '@livekit/components-react'
-import { Sparkles } from 'lucide-react'
+import { Sparkles } from '@/shared/ui/icons'
 import { useState } from 'react'
 import { requestSummary } from '@/entities/summary'
 

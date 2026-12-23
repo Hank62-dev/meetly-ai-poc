@@ -1,6 +1,6 @@
 import { useLocalParticipant, useParticipantAttribute, useRemoteParticipants } from '@livekit/components-react'
 import { CAPTIONS_ATTRIBUTE } from '@poc/protocol'
-import { Captions, CaptionsOff } from 'lucide-react'
+import { Captions, CaptionsOff } from '@/shared/ui/icons'
 import { useEffect, useState } from 'react'
 import { useShortcut } from '@/shared/lib/useShortcut'
 

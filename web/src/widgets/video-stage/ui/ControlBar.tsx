@@ -1,6 +1,6 @@
 import { MediaDeviceMenu, StartAudio, useTrackToggle } from '@livekit/components-react'
 import { Track } from 'livekit-client'
-import { Mic, MicOff, PanelRight, Video, VideoOff } from 'lucide-react'
+import { Mic, MicOff, PanelRight, Video, VideoOff } from '@/shared/ui/icons'
 import { RaiseHandButton } from '@/features/raise-hand'
 import { ReactionButton } from '@/features/reactions'
 import { ShareScreenButton } from '@/features/share-screen'

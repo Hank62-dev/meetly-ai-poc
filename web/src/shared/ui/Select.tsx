@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from '@/shared/ui/icons'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 export type SelectOption = { value: string; label: string }

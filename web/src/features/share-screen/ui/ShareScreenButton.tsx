@@ -1,6 +1,6 @@
 import { useTrackToggle } from '@livekit/components-react'
 import { Track } from 'livekit-client'
-import { ScreenShare, ScreenShareOff } from 'lucide-react'
+import { ScreenShare, ScreenShareOff } from '@/shared/ui/icons'
 
 export function ShareScreenButton() {
   const { enabled, pending, toggle } = useTrackToggle({ source: Track.Source.ScreenShare, captureOptions: { audio: true } })

@@ -1,5 +1,5 @@
 import type { ReceivedChatMessage } from '@livekit/components-react'
-import { MessageSquare, SendHorizontal } from 'lucide-react'
+import { MessageSquare, SendHorizontal } from '@/shared/ui/icons'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 const time = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' })

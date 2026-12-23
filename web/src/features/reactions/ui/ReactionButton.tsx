@@ -1,6 +1,7 @@
 import { useRoomContext } from '@livekit/components-react'
 import { REACTION_TOPIC, REACTIONS, type Reaction } from '@poc/protocol'
-import { SmilePlus } from 'lucide-react'
+import { SmilePlus } from '@/shared/ui/icons'
+import { Emoji } from '@/shared/ui/Emoji'
 import { listeners } from '../model/local'
 
 export function ReactionButton() {
@@ -18,7 +19,7 @@ export function ReactionButton() {
       </button>
       <div id="reactions" popover="auto" className="card popover reaction-picker">
         {REACTIONS.map((emoji) => (
-          <button key={emoji} type="button" onClick={() => react(emoji)} aria-label={`Thả ${emoji}`}>{emoji}</button>
+          <button key={emoji} type="button" onClick={() => react(emoji)} aria-label={`Thả ${emoji}`}><Emoji char={emoji} /></button>
         ))}
       </div>
     </>

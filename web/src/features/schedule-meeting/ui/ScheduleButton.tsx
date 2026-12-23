@@ -1,4 +1,4 @@
-import { CalendarClock } from 'lucide-react'
+import { CalendarClock } from '@/shared/ui/icons'
 import { useRef, useState, type FormEvent } from 'react'
 import { roomLink, saveMeeting, type Meeting } from '@/entities/meeting'
 import { createRoom, keepHostKey } from '@/entities/room'

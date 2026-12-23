@@ -1,7 +1,7 @@
 import { useConnectionState, useLocalParticipant, useParticipantAttribute } from '@livekit/components-react'
 import { FILTER_ATTRIBUTE } from '@poc/protocol'
 import { ConnectionState } from 'livekit-client'
-import { ImagePlus, WandSparkles, X } from 'lucide-react'
+import { ImagePlus, WandSparkles, X } from '@/shared/ui/icons'
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { recall, remember } from '@/shared/lib/storage'
 import { FILTERS } from '../model/filters'

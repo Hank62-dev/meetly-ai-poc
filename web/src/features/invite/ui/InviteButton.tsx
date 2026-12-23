@@ -1,4 +1,4 @@
-import { Check, Link2 } from 'lucide-react'
+import { Check, Link2 } from '@/shared/ui/icons'
 import { useEffect, useState } from 'react'
 
 export function InviteButton({ room }: { room: string }) {

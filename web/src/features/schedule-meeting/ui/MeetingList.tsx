@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '@/shared/ui/icons'
 import { Link } from 'react-router'
 import { removeMeeting, useMeetings } from '@/entities/meeting'
 import { CalendarActions } from './CalendarActions'

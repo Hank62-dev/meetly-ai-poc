@@ -1,4 +1,4 @@
-import { CalendarPlus, Check, Copy, Download } from 'lucide-react'
+import { CalendarPlus, Check, Copy, Download } from '@/shared/ui/icons'
 import { useState } from 'react'
 import { downloadIcs, googleCalendarUrl, roomLink, type Meeting } from '@/entities/meeting'
 

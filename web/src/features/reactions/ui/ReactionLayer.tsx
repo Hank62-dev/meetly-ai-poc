@@ -1,6 +1,7 @@
 import { useRoomContext } from '@livekit/components-react'
 import { REACTION_TOPIC, REACTIONS, type Reaction } from '@poc/protocol'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Emoji } from '@/shared/ui/Emoji'
 import { listeners } from '../model/local'
 
 type Flying = { id: number; emoji: Reaction; name: string; left: number }
@@ -43,7 +44,7 @@ export function ReactionLayer() {
     <div className="reactions" aria-live="polite">
       {flying.map((f) => (
         <p key={f.id} className="reaction" style={{ left: `${f.left}%` }}>
-          <span>{f.emoji}</span>
+          <Emoji char={f.emoji} />
           <small>{f.name}</small>
         </p>
       ))}

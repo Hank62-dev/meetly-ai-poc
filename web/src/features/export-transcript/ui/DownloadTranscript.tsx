@@ -1,5 +1,5 @@
 import type { Summary, Transcript } from '@poc/protocol'
-import { Download } from 'lucide-react'
+import { Download } from '@/shared/ui/icons'
 
 type Props = { lines: Transcript[]; translationOf: (line: Transcript) => string | null | undefined; summary: Summary | null }
 

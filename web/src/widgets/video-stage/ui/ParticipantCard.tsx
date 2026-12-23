@@ -1,7 +1,8 @@
 import { isTrackReference, useIsMuted, useParticipantAttribute, useIsSpeaking, useTrackRefContext, VideoTrack } from '@livekit/components-react'
 import { CAPTIONS_ATTRIBUTE, FILTER_ATTRIBUTE, HAND_ATTRIBUTE } from '@poc/protocol'
 import { Track } from 'livekit-client'
-import { Captions, MicOff } from 'lucide-react'
+import { Emoji } from '@/shared/ui/Emoji'
+import { Captions, MicOff } from '@/shared/ui/icons'
 
 export function ParticipantCard() {
   const trackRef = useTrackRefContext()
@@ -28,7 +29,7 @@ export function ParticipantCard() {
       {isTrackReference(trackRef) && !cameraOff
         ? <VideoTrack trackRef={trackRef} />
         : <span className="avatar avatar-lg" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>}
-      {hand && <span className="tile-hand" role="img" aria-label={`${name} đang giơ tay`}>✋</span>}
+      {hand && <span className="tile-hand" role="img" aria-label={`${name} đang giơ tay`}><Emoji char="✋" /></span>}
       <p className="tile-name">
         {muted && <MicOff aria-label="Đang tắt mic" />}
         {name}

@@ -1,4 +1,4 @@
-import { Bot } from 'lucide-react'
+import { Bot } from '@/shared/ui/icons'
 import { useEffect, useState } from 'react'
 import { setAssistant } from '../api/setAssistant'
 

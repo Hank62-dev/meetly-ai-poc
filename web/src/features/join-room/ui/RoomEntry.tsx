@@ -1,4 +1,4 @@
-import { ArrowRight, Video } from 'lucide-react'
+import { ArrowRight, Video } from '@/shared/ui/icons'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createRoom, keepHostKey } from '@/entities/room'
 import { wakeApi } from '../api/requestToken'

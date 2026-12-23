@@ -1,5 +1,5 @@
 import { DisconnectButton } from '@livekit/components-react'
-import { PhoneOff } from 'lucide-react'
+import { PhoneOff } from '@/shared/ui/icons'
 import { useRef } from 'react'
 
 /** `confirm`: trong phòng đang có nội dung sẽ mất khi rời đi thì hỏi lại. */

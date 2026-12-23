@@ -1,5 +1,5 @@
 import { createLocalVideoTrack, Room, type LocalVideoTrack } from 'livekit-client'
-import { Mic, MicOff, Video, VideoOff } from 'lucide-react'
+import { Mic, MicOff, Video, VideoOff } from '@/shared/ui/icons'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { titleOf } from '@/entities/meeting'
 import { hostKeyOf } from '@/entities/room'

@@ -1,5 +1,6 @@
 import { useParticipants } from '@livekit/components-react'
 import { HAND_ATTRIBUTE } from '@poc/protocol'
+import { Emoji } from '@/shared/ui/Emoji'
 
 /** Ai giơ trước đứng trước, để chủ tọa gọi theo thứ tự. */
 export function RaisedHands() {
@@ -10,7 +11,7 @@ export function RaisedHands() {
 
   return (
     <p className="raised" role="status" title={names.join(', ')} hidden={!raised.length}>
-      {raised.length > 0 && <>✋ <span>{names[0]}</span>{names.length > 1 && ` +${names.length - 1}`}<span className="sr-only"> đang giơ tay</span></>}
+      {raised.length > 0 && <><Emoji char="✋" /> <span>{names[0]}</span>{names.length > 1 && ` +${names.length - 1}`}<span className="sr-only"> đang giơ tay</span></>}
     </p>
   )
 }
